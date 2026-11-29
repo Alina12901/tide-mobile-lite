@@ -15,12 +15,16 @@ html[data-tide-mobile][data-tide-mobile]{#sheld, #chat, #form_sheld, #chat .mes 
     box-sizing: border-box; width: 100%; max-width: 550px; margin-inline: auto;
     padding: 12px !important; border: 0;
 }
-#chat .mes > .mesAvatarWrapper { position: relative; z-index: 1; align-self: flex-start; width: 24px; min-width: 0; height: 24px; }
-#chat .mesAvatarWrapper .avatar, #chat .mesAvatarWrapper .avatar img {
-    width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+&:not([data-tide-layer-avatar]) {
+    #chat .mes > .mesAvatarWrapper { position:relative;z-index:1;align-self:flex-start;width:24px!important;height:24px!important;min-width:0;padding:0!important; }
+    #chat .mesAvatarWrapper .avatar, #chat .mesAvatarWrapper .avatar img { width:24px!important;height:24px!important;border-radius:50%!important;object-fit:cover;border:0!important;box-shadow:none!important;background:none!important; }
+    #chat .mesAvatarWrapper .avatar::before, #chat .mesAvatarWrapper .avatar::after {content:none!important;}
 }
-#chat .mesAvatarWrapper .avatar { cursor: zoom-in; }
-#chat .mesAvatarWrapper .avatar::after { content: ''; position: absolute; inset: -5px; }
+#chat .mesAvatarWrapper .avatar { cursor:zoom-in; }
+&[data-tide-layer-avatar] {
+    #chat .mes > .mesAvatarWrapper {position:relative;align-self:flex-start;width:fit-content;height:auto;max-width:100%;margin:0 0 4px;padding:0;}
+    #chat .mes[is_system="false"] > .mes_block > .ch_name {margin:0 0 8px;}
+}
 #chat .mes > .mes_block, #chat .mes_block > .mes_text { box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; padding-inline: 0 !important; }
 #chat .mes_block > .ch_name { min-height: 24px; margin: -24px 0 8px 34px; font: 600 12px/24px system-ui,sans-serif; color: #fffc; }
 #chat .mes_block > .mes_text {
@@ -303,4 +307,11 @@ html[data-tide-reading] #chat .mes > .mes_block:has(> .mes_text ~ :not(.mes_medi
     html[data-tide-mobile][data-tide-layer-colors] #chat .ch_name .name_text {
         background-color:contrast-color(var(--tide-name-ink,white));border-radius:4px;padding-inline:3px;
     }
+}
+/* Host themes also change body classes and inline palette variables outside custom CSS. */
+html[data-tide-reading][data-tide-mobile] {
+    & body.documentstyle #chat .mes .mes_block, & body.documentstyle #chat .mes .mes_text {margin-inline:0!important;}
+    & body.documentstyle #chat .mes .mes_block .ch_name .name_text {display:inline!important;}
+    & body.bubblechat #chat .mes {border:0!important;border-radius:0!important;margin-bottom:0!important;}
+    &:not([data-tide-layer-colors]) :is(#chat,#send_form) {--SmartThemeBodyColor:#fff;--SmartThemeEmColor:#ded3dc;--SmartThemeQuoteColor:#d5c9fa;--SmartThemeBorderColor:#ffffff26;--SmartThemeShadowColor:#17121b;}
 }

@@ -27,10 +27,14 @@ export function compileTheme(sheet) {
             if(text){emit('colors',s,[['color'],['text-shadow'],['text-decoration-color'],['-webkit-text-fill-color'],['background-image'],['background-color'],['background-clip']]);}
             if(/#bg1\b/.test(s)&&!s.includes('::'))emit('background',s,[['background-image','--tide-theme-wall']]);
             if(!/(?:\.mesAvatarWrapper|\.avatar)\b/.test(s)||/zoomed_avatar|character_select|welcomePanel|#rm_|#right-nav/.test(s))continue;
-            const sel=s.includes('#chat')?s:'#chat '+s;
-            if(/::?(before|after)\b/.test(s)){
-                emit('avatar',sel,[['content'],['background-image'],['background-color'],['border'],['border-radius'],['box-shadow'],['opacity']], 'position:absolute!important;inset:-15%!important;width:auto!important;height:auto!important;transform:none!important;pointer-events:none!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;');
-            }else emit('avatar',sel,[['border'],['border-radius'],['box-shadow'],['background-image']]);
+            // Preserve host ancestry (e.g. body.square-avatars) and scope generic
+            // avatar selectors to a chat descendant without moving that ancestry.
+            const sel=s.includes('#chat')?s:s.replace(/\.(?:mesAvatarWrapper|avatar)\b/,m=>`:is(#chat ${m})`);
+            const paint=['border','border-radius','box-shadow','background','background-image','background-color','filter','opacity'];
+            const props= /::?(before|after)\b/.test(s)
+                ? [...paint,'content','inset','top','right','bottom','left','width','height','transform','background-size','background-position','background-repeat','z-index']
+                : [...paint,'width','height','aspect-ratio','object-fit','object-position','align-self','overflow'];
+            emit('avatar',sel,props.map(k=>[k]), /::?(before|after)\b/.test(s)?'position:absolute!important;pointer-events:none!important;':'');
         }
     }};
     if(sheet)walk(sheet.cssRules);

@@ -39,29 +39,53 @@ export function albumFolders({album, search, storage, thumbnail, sheet, close, f
     function create() {
         sheet('新建文件夹','<form class="tideControls" id="newFolder"><input maxlength="50" aria-label="文件夹名称" placeholder="文件夹名称" required><button>创建</button></form>');
         const form=document.getElementById('newFolder'), input=form.querySelector('input');
-        input.focus(); input.oninput=()=>input.setCustomValidity('');
+        input.oninput=()=>input.setCustomValidity('');
         form.onsubmit=e=>{
             e.preventDefault(); const name=input.value.trim();
             if(!name || folders.some(f=>f.name===name)){input.setCustomValidity('请输入未使用的文件夹名称');input.reportValidity();return;}
             const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-            folders.push({id,name,members:[]}); persist(); close(); navigate(id); pick();
+            folders.push({id,name,members:[]}); persist(); navigate(id); pick();
         };
     }
     function pick() {
         const folder=active(); if(!folder)return;
-        const candidates=entries.filter(({ch})=>!members.has(ch.avatar));
-        const selected=new Set(); let matches=candidates, shown=0;
-        sheet('添加角色','<label class="search"><input id="pickSearch" aria-label="搜索可添加角色" placeholder="搜索角色"></label><div class="folderToolbar"><button id="pickSave" disabled>添加所选</button></div><div id="pickRows"></div><button class="folderMore" id="pickMore">显示更多</button>');
-        const rows=document.getElementById('pickRows'), more=document.getElementById('pickMore'), save=document.getElementById('pickSave');
-        function batch(){
-            const slice=matches.slice(shown,shown+pageSize); shown+=slice.length;
-            rows.insertAdjacentHTML('beforeend',slice.map(({ch})=>`<label class="tideChoice"><input type="checkbox" value="${escape(ch.avatar)}" ${selected.has(ch.avatar)?'checked':''}>${escape(ch.name)}</label>`).join(''));
-            more.hidden=shown>=matches.length;
-            if(!matches.length)rows.textContent=candidates.length?'没有匹配的角色':'所有角色都已加入';
+        const selected = new Set();
+        let cursor = 0, query = '';
+        sheet('添加角色', `<label class="search"><input id="pickSearch" aria-label="搜索可添加角色" placeholder="搜索角色"></label>
+            <div class="pickScroll"><div id="pickRows"></div><button class="folderMore" id="pickMore">显示更多</button></div>
+            <footer class="pickFooter"><button type="button" id="pickSave" disabled>确定加入</button></footer>`);
+        const rows = document.getElementById('pickRows');
+        const more = document.getElementById('pickMore');
+        const save = document.getElementById('pickSave');
+        function batch() {
+            const slice = [];
+            while (cursor < entries.length && slice.length < pageSize) {
+                const {ch} = entries[cursor++];
+                if (!members.has(ch.avatar) && (!query || ch.name?.toLocaleLowerCase().includes(query))) slice.push(ch);
+            }
+            rows.insertAdjacentHTML('beforeend', slice.map(ch=>`<label class="tideChoice"><input type="checkbox" value="${escape(ch.avatar)}" ${selected.has(ch.avatar)?'checked':''}>${escape(ch.name)}</label>`).join(''));
+            more.hidden = cursor >= entries.length;
+            if (!rows.childElementCount) rows.textContent = query ? '没有匹配的角色' : '没有可添加的角色';
         }
-        document.getElementById('pickSearch').oninput=e=>{const q=e.target.value.trim().toLocaleLowerCase();matches=candidates.filter(({ch})=>ch.name?.toLocaleLowerCase().includes(q));shown=0;rows.replaceChildren();batch()};
-        rows.onchange=e=>{const el=e.target;if(el.checked)selected.add(el.value);else selected.delete(el.value);save.disabled=!selected.size;save.textContent=selected.size?`添加所选（${selected.size}）`:'添加所选'};
-        more.onclick=batch; save.onclick=()=>{folder.members.push(...selected);persist();index();render();filter();close()}; batch();
+        document.getElementById('pickSearch').oninput = e => {
+            query = e.target.value.trim().toLocaleLowerCase();
+            cursor = 0;
+            rows.replaceChildren();
+            rows.parentElement.scrollTop = 0;
+            batch();
+        };
+        rows.onchange = e => {
+            const el = e.target;
+            if (el.checked) selected.add(el.value); else selected.delete(el.value);
+            save.disabled = !selected.size;
+            save.textContent = selected.size ? `确定加入（${selected.size}）` : '确定加入';
+        };
+        more.onclick = batch;
+        save.onclick = () => {
+            for (const avatar of selected) folder.members.push(avatar);
+            persist(); index(); render(); filter(); close();
+        };
+        batch();
     }
     function confirmFolder(id){
         const folder=folders.find(f=>f.id===id);if(!folder)return;

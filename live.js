@@ -72,7 +72,7 @@ async function gallery() {
     available = ctx().characters.map((ch,i)=>({ch,i})).filter(x=>x.ch?.avatar);
     folderShelf ??= folders.albumFolders({album:$('#album'), search:$('#searchLabel'), storage:()=>ctx().accountStorage,
         thumbnail:avatar=>ctx().getThumbnailUrl('avatar',avatar), escape:safe, close:closePanel, filter:filterCards,
-        sheet:(title,body)=>pop('sheet',title,'ALBUM',body)});
+        sheet:(title,body)=>{pop('sheet',title,'ALBUM',body);$('#shade').classList.add('folderDialog')}});
     folderShelf.enter(available);
     filterCards();
 }

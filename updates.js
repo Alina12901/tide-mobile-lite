@@ -1,7 +1,7 @@
 import { extensionTypes } from '/scripts/extensions.js';
 
 const id = decodeURIComponent(new URL('.', import.meta.url).pathname.split('/').filter(Boolean).pop());
-const cacheKey = 'tide-update-1.3.21-' + id;
+const cacheKey = 'tide-update-2.0.0-' + id;
 let pending;
 export function checkTideUpdate(context, manual) {
     if (pending) return pending;
@@ -27,6 +27,12 @@ async function probe(context) {
     }
     const state = {available: !result.isUpToDate, time: Date.now(), message: result.isUpToDate
         ? '潮汐来信已是当前分支的最新版。' : '潮汐来信有新版，请到酒馆的扩展管理中更新。'};
+    if (state.available) {
+        try {
+            const remote = await fetch('https://raw.githubusercontent.com/Alina12901/tide-mobile-lite/main/manifest.json', {signal:AbortSignal.timeout(3500),cache:'no-cache',credentials:'omit'});
+            if (remote.ok) state.version = String((await remote.json()).version || '');
+        } catch { /* Native update detection still works when GitHub is unreachable. */ }
+    }
     context.accountStorage.setItem(cacheKey, JSON.stringify(state));
     return state;
 }

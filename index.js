@@ -3,8 +3,10 @@ import { background_settings } from '/scripts/backgrounds.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
 const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
+import {createAppearance} from './appearance.js';
 const root = document.documentElement;
 const pref = () => ctx().accountStorage;
+const tideStyle = createAppearance(pref);
 const showLauncher = () => pref().getItem('tide-mobile-launcher') !== '0';
 const reopenHint = '如果想再打开，就在魔术棒里或是拓展这打开，浮在页面上的按钮可以选择存在或关闭。';
 const original = () => pref().getItem('tide-mobile-original') === '1';
@@ -163,6 +165,8 @@ function syncPortrait(){
 function appearance(){
     const active = mobile.matches && !original();
     root.toggleAttribute('data-tide-mobile', active);
+    tideStyle.activate(active);
+    if(active) root.style.setProperty('--tide-user-wall', window.starTideMobile?.globalBackground() || 'none');
     const dark = pref().getItem('tide-mobile-night') === '1';
     root.toggleAttribute('data-tide-night', active && dark);
     dock.hidden = !mobile.matches || !frame.hidden || !showLauncher();
@@ -201,7 +205,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p>
+                <p></p><small>当前版本 2.0.0</small><button type="button" class="menu_button" data-check>检查更新</button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -222,6 +226,12 @@ function mountLaunchControls() {
             pref().setItem('tide-mobile-launcher', checkbox.checked ? '1' : '0');
             appearance();
         };
+        section.querySelector('[data-check]').onclick = async () => {
+            const status = section.querySelector('[data-version]');
+            status.textContent = '正在检查…';
+            try { status.textContent = (await window.starTideMobile.updateState(true)).message; }
+            catch { status.textContent = '连接失败，请稍后重试。'; }
+        };
         settings.append(section);
     }
     const menu = document.getElementById('extensionsMenu');
@@ -241,7 +251,7 @@ function mountLaunchControls() {
 }
 const drawerIds={'世界书':'WI-SP-button','API 连接':'sys-settings-button','预设与提示词':'ai-config-button','高级格式':'advanced-formatting-button','用户人设':'persona-management-button','群聊':'rightNavHolder','原版角色管理':'rightNavHolder','扩展与正则':'extensions-settings-button','酒馆背景':'backgrounds-button','用户设置':'user-settings-button'};
 let opening=false;
-window.starTideMobile={reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,
+window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,
     atlasStore:()=>import('./atlas-store.js'),
     ready() {
         if (!mobile.matches || original()) return;
@@ -286,7 +296,11 @@ window.starTideMobile={reasoningStatus: () => reasoningStatus(ctx()),ctx,appeara
     },
     async updateState(manual = false) {
         const { checkTideUpdate } = await import('./updates.js');
-        return checkTideUpdate(ctx(), manual);
+        const state = await checkTideUpdate(ctx(), manual);
+        frame.contentWindow?.applyTideUpdate?.(state);
+        const status = document.querySelector('#tide-launch-settings [data-version]');
+        if (status) status.textContent = state.message;
+        return state;
     },
     background(){return document.querySelector('#bg1')?.style.backgroundImage||''},
     async books(ch){const {world_info}=await import('/scripts/world-info.js');return [...new Set([ch.data?.extensions?.world,...(world_info.charLore?.find(x=>x.name===ch.avatar.replace(/\.[^.]+$/,''))?.extraBooks||[]),ch.data?.character_book?.name].filter(Boolean))].join('、')},
@@ -295,6 +309,9 @@ function adapt(){mountLaunchControls();if(!mobile.matches)hide();else if(!origin
 mobile.addEventListener('change',adapt);
 ctx().eventSource.on(ctx().eventTypes.APP_READY,async () => {
     adapt();
+    const check = () => { if (!document.hidden) window.starTideMobile.updateState(false).catch(()=>{}); };
+    check();
+    document.addEventListener('visibilitychange', check);
     syncPortrait();
     if (document.getElementById('susage_container')) return;
     try {
@@ -306,6 +323,6 @@ ctx().eventSource.on(ctx().eventTypes.APP_READY,async () => {
 });
 for(const event of ['CHAT_CHANGED','GROUP_UPDATED','MESSAGE_RECEIVED']){
     const type=ctx().eventTypes[event];
-    if(type)ctx().eventSource.on(type,()=>{if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.hasAttribute('data-tide-reading'))frame.contentWindow?.refreshChatTitle?.()});
+    if(type)ctx().eventSource.on(type,()=>{if(event==='CHAT_CHANGED' && tideStyle.read().overlay)tideStyle.refresh(true);if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.hasAttribute('data-tide-reading'))frame.contentWindow?.refreshChatTitle?.()});
 }
 

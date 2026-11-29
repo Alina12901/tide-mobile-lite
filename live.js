@@ -5,7 +5,7 @@ const tools={'设定与连接':[['世界书','book'],['API 连接','api'],['预�
 function menuItem(k,name,to=name){return `<button class="tool" data-go="${safe(to)}">${I(k)}<span>${safe(name)}</span><i class="tail">›</i></button>`}
 function closePanel(){if(!layer)return;dismissDeleteNotice();$('#shade').hidden=true;layer='';[...$('#app').children].forEach(node=>node.inert=false);if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})}
 function fail(err){pop('sheet','暂时无法打开','潮汐来信',`<p class="hint">${safe(err.message||'请稍后重试')}</p>`)}
-function appearance(){const night=host.appearance();document.documentElement.dataset.mode=night?'night':'day';const btn=$('#lightSwitch');btn.innerHTML=I(night?'sun':'moon');btn.ariaLabel=night?'切换日间模式':'切换夜间模式';btn.setAttribute('aria-pressed',String(night));const bg=host.background();$('#app').style.setProperty('--wall',bg||'none');if(!bg)$('#app').style.removeProperty('--wall');$('#app').classList.toggle('wall',Boolean(bg));
+function appearance(){const night=host.appearance();document.documentElement.dataset.mode=night?'night':'day';const btn=$('#lightSwitch');btn.innerHTML=I(night?'sun':'moon');btn.ariaLabel=night?'切换日间模式':'切换夜间模式';btn.setAttribute('aria-pressed',String(night));const bg=host.tideStyle.read().overlay && host.tideStyle.read().background && host.background();$('#app').style.setProperty('--wall',bg||'none');if(!bg)$('#app').style.removeProperty('--wall');$('#app').classList.toggle('wall',Boolean(bg));
     const hero = host.heroGlobal?.() && host.globalBackground?.();
     $('#app').style.setProperty('--hero-wall', hero || 'none');
     $('#app').classList.toggle('globalHero', Boolean(hero));}
@@ -16,12 +16,13 @@ function recentList(){return recents.length?recents.map((r,i)=>`<button class="l
 function resumeContent(){const r=lead();return `${r?.avatar ? `<img src="/characters/${safe(encodeURIComponent(r.avatar))}" alt="" decoding="async">` : ''}<small class="en">${r?`继续上次聊天　 /　 第 ${r.count??0} 章`:'开启一段聊天'}</small><h2>${safe(r?.name||'选择角色')}</h2><span class="next">${I('next')}</span>`}
 function homeDraw(){
     if ($('#home .hero')) {
+        drawVersionNotice();
         $('#home [data-resume]').innerHTML = resumeContent();
         $('#home .recentShort').innerHTML = recentList();
         $('#home .ledgerTile').outerHTML = ledgerTile();
         return;
     }
-    $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],['box','酒馆目录','其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2><button data-go="聊天记录" class="hint">全部 ›</button></div><div class="glass recentShort">${recentList()}</div></div>`}
+    $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],['box','酒馆目录','其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2><button data-go="聊天记录" class="hint">全部 ›</button></div><div class="glass recentShort">${recentList()}</div></div>`;drawVersionNotice()}
 let available = [], filtered = [], shown = 0, sentinel, flip, generation = 0;
 const BATCH = 12;
 function releaseCards() {
@@ -50,7 +51,7 @@ function drawBatch() {
 function filterCards() {
     if (!flip || page !== 'album') return;
     const query = $('#searchBox').value.trim().toLocaleLowerCase();
-    filtered = available.filter(({ch}) => ch.name?.toLocaleLowerCase().includes(query));
+    filtered = available.filter(({ch}) => ch.name?.toLocaleLowerCase().includes(query) && folderMatches(ch.avatar));
     shown = 0;
     flip?.resetCovers();
     $('#rm_print_characters_block').replaceChildren();
@@ -65,6 +66,7 @@ async function gallery() {
     try { flip = await import('./flip.js'); } catch { return fail(Error('相册暂时无法加载，请重试')); }
     if (ticket !== generation || page !== 'album') return;
     available = ctx().characters.map((ch,i)=>({ch,i})).filter(x=>x.ch?.avatar);
+    drawFolderBar();
     filterCards();
 }
 let atlas, atlasGeneration=0;
@@ -120,7 +122,7 @@ function drawer(){pop('drawer','酒馆目录','INDEX　 /　 XINGCHUI',Object.en
 let versionState = '';
 function themePanel() {
     const global = host.heroGlobal?.();
-    pop('sheet','主题与背景','APPEARANCE', '<h3>首页题图</h3>' +
+    pop('sheet','主题与背景','APPEARANCE', menuItem('palette','美化叠加设置','layers') + '<h3>首页题图</h3>' +
         menuItem('moon', (global ? '' : '✓ ') + '潮汐月景','hero-default') +
         menuItem('palette', (global ? '✓ ' : '') + '跟随全局背景','hero-global') +
         (global && !host.globalBackground?.() ? '<p class="hint">当前全局背景为空。点「选择酒馆背景」选一张图。</p>' : '') +
@@ -135,7 +137,7 @@ async function refreshUpdate(manual) {
     try {
         const state = await host.updateState(manual);
         versionState = state.message;
-        $('#right').toggleAttribute('data-update', state.available);
+        window.applyTideUpdate(state);
     } catch { versionState = '暂时无法连接更新服务，可以稍后再试。'; }
     if (status()) status().textContent = versionState;
 }
@@ -150,7 +152,7 @@ async function openHistory(){
         if($('#home .recentShort')){ $('#home .recentShort').innerHTML=recentList(); $('#home [data-resume]').innerHTML=resumeContent(); }
     }});
 }
-function route(n){if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return openHistory();if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
+function route(n){if(n==='layers')return layerPanel();if(n==='reader')return readerPanel();if(n==='version-details')return themePanel();if(n==='later'){ctx().accountStorage.setItem('tide-snooze',updateIdentity());return drawVersionNotice()} if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return openHistory();if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
 window.showTideHome=async()=>{appearance();go('home');const seq=++requestId;try{const res=await fetch('/api/chats/recent',{method:'POST',headers:ctx().getRequestHeaders(),body:JSON.stringify({max:16,pinned:[]})});if(!res.ok)throw Error();const data=await res.json();if(seq!==requestId)return;recents=data.map(noteOf).filter(Boolean);recentError=false}catch{if(seq!==requestId)return;recentError=true}if(page==='home'){
     $('#home [data-resume]').innerHTML=resumeContent();
     $('#home .recentShort').innerHTML=recentList();
@@ -184,7 +186,7 @@ window.showChatDesk=async()=>{
     let desk=$('#desk');if(!desk){desk=document.createElement('section');desk.id='desk';desk.className='page pad';$('#nav').before(desk)}desk.hidden=false;$('#brand').innerHTML='<b>星垂</b><small>DIALOGUE</small>';$('#left').innerHTML=I('left');$('#left').ariaLabel='返回当前聊天';$('#left').onclick=window.showTideChat;
     const c=ctx(),group=c.groups?.find(g=>c.groupId!=null&&String(g.id)===String(c.groupId)),ch=c.characters?.[c.characterId],members=group?(group.members||[]).map(a=>c.characters.find(v=>v?.avatar===a)).filter(Boolean):ch?[ch]:[];
     const title=group?.name||ch?.name||'当前会话';const section=(k,t)=>`<div class="sect"><h2>${t}</h2><small>${k}</small></div>`;
-    desk.innerHTML=`<span class="cap">FIELD NOTES　 /　 当前会话</span><h1 class="title">${safe(title)}</h1><p class="hint">最近角色回复 · ${safe(host.reasoningStatus())}</p><div data-profiles></div>${section('PERSONA','搭配人设')}<div class="glass deskPersona" data-desk-persona></div>${section('LINKED BOOKS','关联世界书')}<div class="glass" data-desk-books><p class="blank">正在整理书目…</p></div>${section('WORKSPACE','手边工具')}<div class="glass">${menuItem('api','API 连接')}${menuItem('pen','预设与提示词')}${menuItem('box','Token 用量')}${menuItem('box','酒馆目录')}</div><p class="hint" style="margin-top:14px">连接、预设与用量为全局设置。</p>`;
+    desk.innerHTML=`<span class="cap">FIELD NOTES　 /　 当前会话</span><h1 class="title">${safe(title)}</h1><p class="hint">最近角色回复 · ${safe(host.reasoningStatus())}</p><div class="glass">${menuItem('pen','阅读设置','reader')}</div><div data-profiles></div>${section('PERSONA','搭配人设')}<div class="glass deskPersona" data-desk-persona></div>${section('LINKED BOOKS','关联世界书')}<div class="glass" data-desk-books><p class="blank">正在整理书目…</p></div>${section('WORKSPACE','手边工具')}<div class="glass">${menuItem('api','API 连接')}${menuItem('pen','预设与提示词')}${menuItem('box','Token 用量')}${menuItem('box','酒馆目录')}</div><p class="hint" style="margin-top:14px">连接、预设与用量为全局设置。</p>`;
     refreshDeskPersona();
     desk.scrollTop = 0;
     const inflight = new Map();

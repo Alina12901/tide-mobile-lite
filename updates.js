@@ -2,7 +2,7 @@ const repo = 'Alina12901/tide-mobile-lite';
 const raw = `https://raw.githubusercontent.com/${repo}/main/manifest.json`;
 const sources = [raw, `https://ghproxy.net/${raw}`, `https://cdn.jsdelivr.net/gh/${repo}@main/manifest.json`];
 const localManifest = new URL('./manifest.json', import.meta.url);
-const cacheKey = 'tide-release-check-v3:' + localManifest.pathname;
+const cacheKey = 'tide-release-check-v4:' + localManifest.pathname;
 let pending;
 
 async function readVersion(url) {
@@ -26,16 +26,22 @@ async function probe(context, manual) {
     let cached;
     try { cached = JSON.parse(context.accountStorage.getItem(cacheKey)); } catch { /* First check. */ }
     if (!manual && cached?.installed === installed && Date.now()-cached.time < 4*3600000) return cached;
-    const results = await Promise.allSettled(sources.map(readVersion));
+    const stamp = Date.now();
+    const results = await Promise.allSettled(sources.map(source => {
+        const url = new URL(source);
+        if (manual) url.searchParams.set('tide_check', String(stamp));
+        return readVersion(url);
+    }));
     const versions = results.filter(r=>r.status==='fulfilled').map(r=>r.value);
     if (!versions.length) throw Error('暂时无法连接版本查询服务，请稍后重试。');
     // A slower mirror may still serve an earlier release. Preserve newer verified results.
-    if (cached?.version) versions.push(cached.version);
+    if (cached?.version && compare(cached.version, installed) > 0) versions.push(cached.version);
     const version = versions.sort(compare).at(-1);
     const difference = compare(version, installed);
+    const confirmed = results[0].status === 'fulfilled' && results[0].value === installed;
     const state = {version, installed, time:Date.now(), available:difference>0,
-        message:difference>0 ? `有新版 ${version}（当前 ${installed}），可以立即更新。` : difference===0 ? `已是最新版 ${installed}。` : `当前版本 ${installed}，查询线路还在同步，请稍后再查。`};
-    if (difference>=0) context.accountStorage.setItem(cacheKey, JSON.stringify(state));
+        message:difference>0 ? `有新版 ${version}（当前 ${installed}），可以立即更新。` : confirmed ? `官方版本与当前版本一致（${installed}）。` : `当前 ${installed}，查询线路暂未发现新版。镜像可能延迟，可稍后再查。`};
+    if (difference>0 || confirmed) context.accountStorage.setItem(cacheKey, JSON.stringify(state));
     return state;
 }
 

@@ -2,15 +2,15 @@
 // pickers and dialogs continue to use the same document and the same state.
 let session=null;
 export function closeTool(){session?.close()}
-export async function openTool({id,label,scope,book,theme,back}){
+export async function openTool({id,label,scope,book,back}){
     if(session)return;
     const drawer=document.getElementById(id),panel=drawer?.querySelector(':scope > .drawer-content'),toggle=drawer?.querySelector(':scope > .drawer-toggle');
     if(!toggle||!panel)throw Error('这个版本的酒馆没有提供此面板。');
     const root=document.documentElement, head=document.createElement('header');
-    head.id='tide-tool-head';head.innerHTML='<button type="button" class="tide-back" aria-label="返回上一页"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><div><small></small><b></b></div><button type="button" aria-label="切换日夜"></button>';
+    head.id='tide-tool-head';head.innerHTML='<button type="button" class="tide-back" aria-label="返回上一页"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><div><small></small><b></b></div>';
     head.querySelector('small').textContent=scope||'人间清欢　/　WORKSPACE';head.querySelector('b').textContent=label;
     for(const type of ['click','pointerdown','mousedown','touchstart','touchend'])head.addEventListener(type,e=>e.stopPropagation());
-    const [ret,night]=head.querySelectorAll('button');function light(){night.textContent=root.hasAttribute('data-tide-night')?'☀':'☾'}night.onclick=()=>{theme();light()};light();
+    const ret = head.querySelector('.tide-back');
     const intro=document.createElement('div');
     intro.className='tide-tool-intro';
     const descriptions={

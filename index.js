@@ -205,7 +205,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.0.1</small><button type="button" class="menu_button" data-check>检查更新</button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.0.2</small><button type="button" class="menu_button" data-check>检查更新</button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -265,7 +265,7 @@ window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),c
     },
     restore(){pref().setItem('tide-mobile-original','1');hide()},
     async drawer(label,options={}){const id=drawerIds[label];if(!id)throw Error('这个工具暂时不可用');toolModule=await import('./tool-page.js');if(!mobile.matches||original()||frame.hidden)return;
-        return toolModule.openTool({id,label,book:options.book,scope:options.scope,theme:toggleNight,back:()=>{frame.contentWindow?.refreshTideTheme?.();options.after?.()}})},
+        return toolModule.openTool({id,label,book:options.book,scope:options.scope,back:()=>{frame.contentWindow?.refreshTideTheme?.();options.after?.()}})},
     async linkedBooks(ch){const {world_info}=await import('/scripts/world-info.js');return [...new Set([ch?.data?.extensions?.world,...(world_info?.charLore?.find(x=>x.name===ch?.avatar?.replace(/\.[^.]+$/,''))?.extraBooks||[]),ch?.data?.character_book?.name].filter(Boolean))]},
     async removeHistory(row){return (await import('./history-host.js')).removeHistory(row,ctx)},
     async open({avatar,group,file}){if(opening)return;opening=true;try{

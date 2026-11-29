@@ -205,7 +205,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.0.3</small><button type="button" class="menu_button" data-check>检查更新</button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.1.0</small><button type="button" class="menu_button" data-check>检查更新</button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;

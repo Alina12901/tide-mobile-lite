@@ -1,0 +1,23 @@
+.folderShelf { margin:16px 0 8px; }
+.folderToolbar,.folderCaption { display:flex;align-items:center;gap:8px; }
+.folderToolbar { min-height:40px;margin:4px 0; }
+.folderToolbar strong { flex:1;min-width:0;overflow-wrap:anywhere;font:600 17px var(--serif); }
+.folderToolbar button,.folderMore { min-height:40px;padding:4px 9px;color:var(--sub); }
+.folderPlus { width:44px;font-size:23px; }
+.folderGrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr));gap:10px; }
+.folderTile { position:relative;min-width:0; }
+.folderOpen { width:100%;padding:8px 12px;border-radius:15px;border:1px solid var(--line);background:var(--glass);color:inherit;text-align:start; }
+.folderOpen,.folderArt,.folderStack img { -webkit-touch-callout:none;user-select:none; }
+.folderArt { display:block;position:relative;width:96px;height:70px;margin:0 auto 6px; }
+.folderBack,.folderPocket { position:absolute;inset:21px 3px 0;border:1px solid #ad919c99;border-radius:6px 9px 9px 9px; }
+.folderBack { background:#bca3b2a8; }
+.folderBack:before { content:'';position:absolute;left:-1px;top:-7px;width:35%;height:8px;border-radius:6px 6px 0 0;background:#baa2b2; }
+.folderStack img { position:absolute;bottom:6px;left:26px;width:42px;height:55px;object-fit:cover;border:1px solid #eee7e2;border-radius:4px;box-shadow:0 1px 3px #35253235; }
+.folderStack:has(img:nth-child(2)) img:first-child { transform:translateX(-13px) rotate(-11deg); }
+.folderStack img:nth-child(2) { transform:translateX(12px) rotate(10deg); }
+.folderPocket { inset:39px 1px 0;border-color:#fff7;background:linear-gradient(145deg,#dac7d2c9,#ab91a3a6);box-shadow:inset 0 1px #fff6; }
+.folderCaption b { flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px var(--serif); }
+.folderCaption small { color:var(--sub); }
+.folderCross { display:none;position:absolute;right:0;top:0;width:40px;height:40px;z-index:5;place-items:center;color:white;font:20px/1 system-ui;background:radial-gradient(circle,#814650 0 12px,transparent 13px); }
+.folderEditing .folderCross {display:grid;}
+.folderAll { margin-top:14px; }

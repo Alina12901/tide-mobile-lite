@@ -34,32 +34,3 @@ function readerPanel() {
     for(const [id,key] of [['#readerFace','face'],['#readerSize','size'],['#readerLine','line']]) $(id).oninput=e=>{ style.save({[key]:e.target.value}); preview(); };
     $('#resetReader').onclick=()=>{style.save({face:'default',size:14,line:1.7});readerPanel()}; preview();
 }
-let currentFolder='all';
-function loadFolders() {
-    try {return JSON.parse(ctx().accountStorage.getItem('tide-folders-v2')) || [];} catch {return [];}
-}
-let folderList;
-function folderMatches(avatar) {
-    if(currentFolder==='all') return true;
-    if(currentFolder==='none') return !folderList.some(f=>f.members.includes(avatar));
-    return folderList.find(f=>f.id===currentFolder)?.members.includes(avatar);
-}
-function folderOptions() {return folderList.map(f=>`<option value="${safe(f.id)}">${safe(f.name)}</option>`).join('');}
-function drawFolderBar() {
-    folderList=loadFolders();
-    if(!['all','none'].includes(currentFolder) && !folderList.some(f=>f.id===currentFolder)) currentFolder='all';
-    $('#folderBar')?.remove();
-    $('#searchLabel').insertAdjacentHTML('afterend',`<div id="folderBar" class="tideControls"><select aria-label="角色文件夹"><option value="all">全部角色</option><option value="none">未归类</option>${folderOptions()}</select><button>整理</button></div>`);
-    const select=$('#folderBar select'); select.value=currentFolder;
-    select.onchange=()=>{currentFolder=select.value;filterCards()}; $('#folderBar button').onclick=()=>organizeFolders();
-}
-function organizeFolders(target=currentFolder) {
-    const selected=folderList.find(f=>f.id===target) || folderList[0];
-    pop('sheet','整理角色','ALBUM',`<form class="tideControls" id="folderCreate"><input aria-label="新文件夹名称" maxlength="50" required placeholder="新文件夹名称"><button>新建</button></form>` + (selected ? `<div class="tideControls"><select id="folderTarget" aria-label="要整理的文件夹">${folderOptions()}</select><button id="dropFolder">删除文件夹</button></div><div class="tideControls"><button id="saveMembers">保存勾选角色</button></div><div id="memberChoices">${available.map(({ch},i)=>`<label class="tideChoice"><input type="checkbox" value="${i}" ${selected.members.includes(ch.avatar)?'checked':''}>${safe(ch.name)}</label>`).join('')}</div>` : ''));
-    const persist=()=>{ctx().accountStorage.setItem('tide-folders-v2',JSON.stringify(folderList));drawFolderBar();filterCards()};
-    $('#folderCreate').onsubmit=e=>{e.preventDefault();const input=e.target.querySelector('input'),name=input.value.trim();if(!name||folderList.some(f=>f.name===name)){input.setCustomValidity('请输入未使用的文件夹名称');input.reportValidity();input.oninput=()=>input.setCustomValidity('');return;}const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);folderList.push({id,name,members:[]});persist();organizeFolders(id)};
-    if(!selected)return;
-    $('#folderTarget').value=selected.id; $('#folderTarget').onchange=e=>organizeFolders(e.target.value);
-    $('#saveMembers').onclick=()=>{selected.members=Array.from(document.querySelectorAll('#memberChoices input:checked'),el=>available[Number(el.value)].ch.avatar);persist();closePanel()};
-    $('#dropFolder').onclick=()=>{pop('sheet','删除文件夹','ALBUM',`<p>删除「${safe(selected.name)}」？角色卡和聊天会保留。</p><div class="tideControls"><button id="keepFolder">取消</button><button id="confirmDrop">删除</button></div>`);$('#keepFolder').onclick=()=>organizeFolders(selected.id);$('#confirmDrop').onclick=()=>{folderList=folderList.filter(f=>f.id!==selected.id);persist();organizeFolders()}};
-}

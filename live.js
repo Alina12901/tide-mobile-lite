@@ -24,9 +24,11 @@ function homeDraw(){
     }
     $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],['box','酒馆目录','其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2><button data-go="聊天记录" class="hint">全部 ›</button></div><div class="glass recentShort">${recentList()}</div></div>`;drawVersionNotice()}
 let available = [], filtered = [], shown = 0, sentinel, flip, generation = 0;
+let folderShelf;
 const BATCH = 12;
 function releaseCards() {
     generation++;
+    folderShelf?.leave();
     sentinel?.disconnect();
     flip?.resetCovers();
     $('#rm_print_characters_block').replaceChildren();
@@ -43,6 +45,7 @@ function drawBatch() {
         return el;
     });
     flip.enhanceBatch(cards);
+    folderShelf?.decorate(cards);
     $('#rm_print_characters_block').append(...cards);
     shown += cards.length;
     sentinel?.disconnect();
@@ -51,7 +54,7 @@ function drawBatch() {
 function filterCards() {
     if (!flip || page !== 'album') return;
     const query = $('#searchBox').value.trim().toLocaleLowerCase();
-    filtered = available.filter(({ch}) => ch.name?.toLocaleLowerCase().includes(query) && folderMatches(ch.avatar));
+    filtered = available.filter(({ch}) => ch.name?.toLocaleLowerCase().includes(query) && folderShelf?.matches(ch.avatar));
     shown = 0;
     flip?.resetCovers();
     $('#rm_print_characters_block').replaceChildren();
@@ -63,10 +66,14 @@ function filterCards() {
 async function gallery() {
     releaseCards();
     const ticket = generation;
-    try { flip = await import('./flip.js'); } catch { return fail(Error('相册暂时无法加载，请重试')); }
+    let folders;
+    try { [flip, folders] = await Promise.all([import('./flip.js'),import('./folders.js')]); } catch { return fail(Error('相册暂时无法加载，请重试')); }
     if (ticket !== generation || page !== 'album') return;
     available = ctx().characters.map((ch,i)=>({ch,i})).filter(x=>x.ch?.avatar);
-    drawFolderBar();
+    folderShelf ??= folders.albumFolders({album:$('#album'), search:$('#searchLabel'), storage:()=>ctx().accountStorage,
+        thumbnail:avatar=>ctx().getThumbnailUrl('avatar',avatar), escape:safe, close:closePanel, filter:filterCards,
+        sheet:(title,body)=>pop('sheet',title,'ALBUM',body)});
+    folderShelf.enter(available);
     filterCards();
 }
 let atlas, atlasGeneration=0;

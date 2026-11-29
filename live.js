@@ -65,11 +65,48 @@ function filterCards() {
 }
 const albumSortKey = 'tide-album-sort';
 const albumNames = new Intl.Collator('zh-CN-u-co-pinyin', {numeric:true, sensitivity:'base'});
-function sortAlbum(mode) {
-    available.sort((a,b) => {
-        if (mode === 'recent' && a.lastPlayed !== b.lastPlayed) return b.lastPlayed - a.lastPlayed;
-        return albumNames.compare(a.ch.name || '', b.ch.name || '') || a.i - b.i;
+let albumIndex = new Map(), sortedCards = [], sortedMode;
+const pendingVisits = new Map();
+window.noteAlbumVisit = (avatar, time) => { if (albumIndex.has(avatar)) pendingVisits.set(avatar, time); };
+function compareCards(a,b,mode) {
+    if (mode === 'recent' && a.lastPlayed !== b.lastPlayed) return b.lastPlayed - a.lastPlayed;
+    return albumNames.compare(a.name,b.name) || a.i-b.i;
+}
+function prepareAlbum(characters,store,mode) {
+    const changed = [];
+    let count = 0, rebuild = mode !== sortedMode;
+    characters.forEach((ch,i) => {
+        if (!ch?.avatar) return;
+        count++;
+        let row = albumIndex.get(ch.avatar);
+        if (!row) {
+            row = {opened:Number(store.getItem('tide-last-play:'+ch.avatar)) || 0};
+            albumIndex.set(ch.avatar,row);
+            rebuild = true;
+        }
+        if (pendingVisits.has(ch.avatar)) row.opened = pendingVisits.get(ch.avatar);
+        const lastPlayed = Math.max(row.opened, Number(ch.date_last_chat) || 0);
+        const name = ch.name || '';
+        if (row.name !== name || row.i !== i || (mode === 'recent' && lastPlayed !== row.lastPlayed)) changed.push(row);
+        if (row.ch !== ch || row.i !== i || row.name !== name || row.lastPlayed !== lastPlayed) {
+            Object.assign(row,{ch,i,name,lastPlayed});
+        }
     });
+    pendingVisits.clear();
+    if (albumIndex.size !== count) {
+        for (const [avatar,row] of albumIndex) if (characters[row.i]?.avatar !== avatar) albumIndex.delete(avatar);
+        rebuild = true;
+    }
+    const compare = (a,b)=>compareCards(a,b,mode);
+    if (rebuild || changed.length > 8) sortedCards = [...albumIndex.values()].sort(compare);
+    else for (const row of changed) sortedCards.splice(sortedCards.indexOf(row),1);
+    if (!rebuild && changed.length <= 8) for (const row of changed) {
+        let low=0, high=sortedCards.length;
+        while(low<high){const mid=(low+high)>>>1;if(compare(sortedCards[mid],row)<0)low=mid+1;else high=mid;}
+        sortedCards.splice(low,0,row);
+    }
+    sortedMode = mode;
+    return sortedCards;
 }
 async function gallery() {
     releaseCards();
@@ -78,18 +115,13 @@ async function gallery() {
     try { [flip, folders] = await Promise.all([import('./flip.js'),import('./folders.js')]); } catch { return fail(Error('相册暂时无法加载，请重试')); }
     if (ticket !== generation || page !== 'album') return;
     const store = ctx().accountStorage;
-    available = [];
-    ctx().characters.forEach((ch,i) => {
-        if (!ch?.avatar) return;
-        const opened = Number(store.getItem('tide-last-play:' + ch.avatar)) || 0;
-        available.push({ch,i,lastPlayed:Math.max(opened, Number(ch.date_last_chat) || 0)});
-    });
     const sortSelect = $('#albumSort');
     sortSelect.value = store.getItem(albumSortKey) === 'name' ? 'name' : 'recent';
-    sortAlbum(sortSelect.value);
+    available = prepareAlbum(ctx().characters,store,sortSelect.value);
     sortSelect.onchange = () => {
         store.setItem(albumSortKey,sortSelect.value);
-        sortAlbum(sortSelect.value);
+        available = prepareAlbum(ctx().characters,store,sortSelect.value);
+        folderShelf.enter(available);
         filterCards();
     };
     folderShelf ??= folders.albumFolders({album:$('#album'), search:$('#searchLabel'), storage:()=>ctx().accountStorage,
@@ -113,9 +145,9 @@ async function openAtlas(options={}){
 }
 window.suspendTide = () => { requestId++; resetDesk();stopAtlas(); releaseCards(); closePanel() };
 let chatOrigin = 'home';
-function setReading(active) {
+function setReading(active, visitingDesk = false) {
     $('#app').classList.toggle('reading', active);
-    host.reading?.(active);
+    host.reading?.(active, visitingDesk);
 }
 function returnFromChat() {
     if (chatOrigin === 'album') go('album');
@@ -211,7 +243,7 @@ function refreshDeskPersona() {
         `<p>当前使用 · ${safe(c.name1 || '未选择')}</p>` + menuItem('pen','修改人设与绑定','编辑绑定人设');
 }
 window.showChatDesk=async()=>{
-    setReading(false);
+    setReading(false, true);
     closePanel();stopAtlas();const ticket=++deskGeneration;page='desk';appearance();$('#album').hidden=$('#home').hidden=$('#nav').hidden=$('#right').hidden=true;
     let desk=$('#desk');if(!desk){desk=document.createElement('section');desk.id='desk';desk.className='page pad';$('#nav').before(desk)}desk.hidden=false;$('#brand').innerHTML='<b>星垂</b><small>DIALOGUE</small>';$('#left').innerHTML=I('left');$('#left').ariaLabel='返回当前聊天';$('#left').onclick=window.showTideChat;
     const c=ctx(),group=c.groups?.find(g=>c.groupId!=null&&String(g.id)===String(c.groupId)),ch=c.characters?.[c.characterId],members=group?(group.members||[]).map(a=>c.characters.find(v=>v?.avatar===a)).filter(Boolean):ch?[ch]:[];

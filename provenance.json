@@ -1,8 +1,8 @@
 {
   "author": "星垂",
   "source": "https://github.com/Alina12901/tide-mobile-lite",
-  "version": "2.0.0",
-  "code": "XC-TIDE-2.0.0-AFCC631DEECC",
+  "version": "2.0.1",
+  "code": "XC-TIDE-2.0.1-6F21B56D2D78",
   "sha256": {
     "appearance.js": "f162cb8b236a0f9d55f5c30929706891add4a057faa0ff27e998dc82ec0f420e",
     "atlas-store.js": "934b6ff38144f5479f8bf2a752395eca297bc8ebadc7df052d12e5a920fff7eb",
@@ -14,17 +14,17 @@
     "history-host.js": "566b9ada133a46361f9941260358b2eb213a94328f60acecc2c7684c46e07da9",
     "history.js": "a1003c0b6a16b280c19762f15e26275853ed27b22448bca70b12f2cb6ce1fd04",
     "host.css": "f8285e704a37b6d78f39c137db4bc93e581f0449ee453d52b164c4540d60ce39",
-    "index.js": "1868c0d9ba1859db38dbde12942bc735c03e9c726aecb11b0eec82967b881b95",
+    "index.js": "e82b09ab3f9e2bdacdf5cd9e32e51466e663a4bc9076b595b944aadbb29b356c",
     "ledger.js": "b6bda4d233e2054e0a938d1f29131db96c739a707c86a3d5effb4c3423bd8633",
     "letter.webp": "b3da6806e8e5d70ad5904cad3ba43cf5048a87aa2e7f0f9515fc783713dd4254",
     "live.js": "048430fa077b985d034e3e88bc6f40eac0be8b804988139fcb89d1f6497b9ccc",
-    "manifest.json": "21d09efd7cfdc5de473bd6a812426136fa59136b9922010d2cc25181510db476",
+    "manifest.json": "ce76febd0ac8b43038ec70a10a5fa353f6fea98f6898ab3364003a1551e15e5f",
     "preferences.js": "acc9e5b7a87aa0502862d9d1448d661e6946f0def6a3ec9c8192b6818fcc0d08",
     "profile.js": "910a5d94c0f0b4d36e70adca4cf193cecb9b5a00a00d1995cc9f95e9eccb1a79",
     "reading-notes.js": "6229912e9d49ad7bc336bf34739059ffbb921a24cdb579f8e4eed4d89e3fd340",
-    "shell.html": "c624e229b77071594bc55d797c18f4c42288f1ee67ca15b7ab130c46c911cd41",
+    "shell.html": "f483760673e79415c599f676acaec030f299b63ec3d71e82201132f15a2d1368",
     "tool-page.js": "66aa0c03d562ad7a6dd2f5d3b974c62960401d923ccee3a1afb29d4168c98a54",
-    "updates.js": "fc5a66322fcd859e684b20826741c41a844776e0eb04f5406bfc4f596a500372",
+    "updates.js": "8fed778259a2171806d3c6d92c30a922dca6d150b1863fc872f42e4774e307ac",
     "usage-tracker.css": "eeaa18d750cf8a4e5cbb4c767b697ce17e41aea9ea4e9319c48aeb202d61b5da",
     "usage-tracker.js": "35cf5ef7258a43ef0321bf9af91fb02aefe10f13d1701d6cd8cb9623087815de"
   }

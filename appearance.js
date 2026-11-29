@@ -45,5 +45,10 @@ export function createAppearance(storage) {
         else{observer?.disconnect();release();compiled=null;projected=null;projection?.remove();projection=null;for(const k of ['font','colors','avatar','background','bg'])root.removeAttribute('data-tide-layer-'+k)}
     }
     function save(patch){read();for(const [k,v] of Object.entries(patch)){if(typeof defaults[k]==='boolean')prefs[k]=!!v;else if(k==='face')prefs.face=['default','system','song'].includes(v)?v:'default';else if(k==='size'||k==='line'){const n=Number(v);if(Number.isFinite(n))prefs[k]=k==='size'?Math.min(28,Math.max(12,n)):Math.min(2.4,Math.max(1.2,n));}}storage().setItem(key,JSON.stringify(prefs));refresh();return read()}
-    return {activate,read,save,refresh};
+    function resetLayers(){
+        // Tear down the live projection even when the saved flags already say native.
+        projection?.remove();projection=null;compiled=null;projected=null;
+        return save({overlay:false,background:false,font:false,colors:false,avatar:false});
+    }
+    return {activate,read,save,refresh,resetLayers};
 }

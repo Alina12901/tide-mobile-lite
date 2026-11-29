@@ -1,8 +1,8 @@
 {
   "author": "星垂",
   "source": "https://github.com/Alina12901/tide-mobile-lite",
-  "version": "2.0.2",
-  "code": "XC-TIDE-2.0.2-190E1DD9541E",
+  "version": "2.0.3",
+  "code": "XC-TIDE-2.0.3-386E186BEF73",
   "sha256": {
     "appearance.js": "f162cb8b236a0f9d55f5c30929706891add4a057faa0ff27e998dc82ec0f420e",
     "atlas-store.js": "934b6ff38144f5479f8bf2a752395eca297bc8ebadc7df052d12e5a920fff7eb",
@@ -14,17 +14,17 @@
     "history-host.js": "566b9ada133a46361f9941260358b2eb213a94328f60acecc2c7684c46e07da9",
     "history.js": "a1003c0b6a16b280c19762f15e26275853ed27b22448bca70b12f2cb6ce1fd04",
     "host.css": "dd031f5a41a91007c43fbc5ebcd24d161ff68aef17713b0f9d4f7c86cde66241",
-    "index.js": "cbf048fde2c745cffc53e8e3c156ef89b1dbf1963f788e18c0fdb8a9fec65203",
+    "index.js": "9bb5ac7a9611164a7deb845133ae75b3c3bec6ae1f3df82612685f80ee578f99",
     "ledger.js": "b6bda4d233e2054e0a938d1f29131db96c739a707c86a3d5effb4c3423bd8633",
     "letter.webp": "b3da6806e8e5d70ad5904cad3ba43cf5048a87aa2e7f0f9515fc783713dd4254",
     "live.js": "048430fa077b985d034e3e88bc6f40eac0be8b804988139fcb89d1f6497b9ccc",
-    "manifest.json": "ed3245b73085683a49f46bc1f4d7844266406d980e6af8838ffc8913b788400b",
+    "manifest.json": "bd93d762f83107fcf6d564ce37c8299109146ee09b97af721565e135a79e7b4b",
     "preferences.js": "acc9e5b7a87aa0502862d9d1448d661e6946f0def6a3ec9c8192b6818fcc0d08",
     "profile.js": "910a5d94c0f0b4d36e70adca4cf193cecb9b5a00a00d1995cc9f95e9eccb1a79",
     "reading-notes.js": "6229912e9d49ad7bc336bf34739059ffbb921a24cdb579f8e4eed4d89e3fd340",
     "shell.html": "178c145291ddfca738bde1825d171a6e9288db7c35657a37797ebab37ec38e86",
     "tool-page.js": "15bdcd35e9864ad777e039c32450401f92b852405c37b94a3babcae294165046",
-    "updates.js": "076b4831e9a09ab38dcc065e1ae74ce97c4454d34d41e7a5d9c65305d1e10e18",
+    "updates.js": "30b11662b5863d3b7981af50dd77883d0fe218402915b3636f5fbbae1ef17396",
     "usage-tracker.css": "eeaa18d750cf8a4e5cbb4c767b697ce17e41aea9ea4e9319c48aeb202d61b5da",
     "usage-tracker.js": "35cf5ef7258a43ef0321bf9af91fb02aefe10f13d1701d6cd8cb9623087815de"
   }

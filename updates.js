@@ -1,38 +1,49 @@
-import { extensionTypes } from '/scripts/extensions.js';
-
-const id = decodeURIComponent(new URL('.', import.meta.url).pathname.split('/').filter(Boolean).pop());
-const cacheKey = 'tide-update-2.0.2-' + id;
+const repo = 'Alina12901/tide-mobile-lite';
+const raw = `https://raw.githubusercontent.com/${repo}/main/manifest.json`;
+const sources = [raw, `https://ghproxy.net/${raw}`, `https://cdn.jsdelivr.net/gh/${repo}@main/manifest.json`];
+const localManifest = new URL('./manifest.json', import.meta.url);
+const cacheKey = 'tide-release-check-v3:' + localManifest.pathname;
 let pending;
-export function checkTideUpdate(context, manual) {
-    if (pending) return pending;
-    if (!manual) {
-        try {
-            const cached = JSON.parse(context.accountStorage.getItem(cacheKey));
-            if (cached && Date.now() - cached.time < 4 * 3600000) return cached;
-        } catch { /* No cached result yet. */ }
-    }
-    pending = probe(context).finally(() => { pending = null; });
-    return pending;
-}
-async function probe(context) {
-    const response = await fetch('/api/extensions/version', {
-        method: 'POST', headers: context.getRequestHeaders(),
-        body: JSON.stringify({extensionName: id, global: extensionTypes['third-party/' + id] === 'global'}),
-        signal: AbortSignal.timeout(20000),
+
+async function readVersion(url) {
+    const response = await fetch(url, {
+        cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(6500),
     });
-    if (!response.ok) throw new Error('version check failed');
-    const result = await response.json();
-    if (!result.currentCommitHash || typeof result.isUpToDate !== 'boolean') {
-        return {available:false, message:'当前安装缺少版本记录。通过扩展管理用仓库链接安装后，即可接收提醒。'};
-    }
-    const state = {available: !result.isUpToDate, time: Date.now(), message: result.isUpToDate
-        ? '潮汐来信已是当前分支的最新版。' : '潮汐来信有新版，请到酒馆的扩展管理中更新。'};
-    if (state.available) {
-        try {
-            const remote = await fetch('https://raw.githubusercontent.com/Alina12901/tide-mobile-lite/main/manifest.json', {signal:AbortSignal.timeout(3500),cache:'no-cache',credentials:'omit'});
-            if (remote.ok) state.version = String((await remote.json()).version || '');
-        } catch { /* Native update detection still works when GitHub is unreachable. */ }
-    }
-    context.accountStorage.setItem(cacheKey, JSON.stringify(state));
+    if (!response.ok) throw Error('版本信息暂时不可用');
+    const {version, homePage} = await response.json();
+    if (homePage !== `https://github.com/${repo}` || typeof version !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(version)) throw Error('版本信息无效');
+    return version;
+}
+
+function compare(a, b) {
+    const left = a.split('.').map(Number), right = b.split('.').map(Number);
+    return left[0]-right[0] || left[1]-right[1] || left[2]-right[2];
+}
+
+async function probe(context, manual) {
+    const installed = await readVersion(localManifest);
+    let cached;
+    try { cached = JSON.parse(context.accountStorage.getItem(cacheKey)); } catch { /* First check. */ }
+    if (!manual && cached?.installed === installed && Date.now()-cached.time < 4*3600000) return cached;
+    const results = await Promise.allSettled(sources.map(readVersion));
+    const versions = results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+    if (!versions.length) throw Error('暂时无法连接版本查询服务，请稍后重试。');
+    // A slower mirror may still serve an earlier release. Preserve newer verified results.
+    if (cached?.version) versions.push(cached.version);
+    const version = versions.sort(compare).at(-1);
+    const difference = compare(version, installed);
+    const state = {version, installed, time:Date.now(), available:difference>0,
+        message:difference>0 ? `有新版 ${version}（当前 ${installed}），请到酒馆扩展管理中更新。` : difference===0 ? `已是最新版 ${installed}。` : `当前版本 ${installed}，查询线路还在同步，请稍后再查。`};
+    if (difference>=0) context.accountStorage.setItem(cacheKey, JSON.stringify(state));
     return state;
+}
+
+export function checkTideUpdate(context, manual=false) {
+    if (!manual && pending) return pending;
+    if (manual && pending?.manual) return pending;
+    const request = probe(context, manual).finally(()=>{if(pending===request) pending=null});
+    request.manual = manual;
+    pending = request;
+    return request;
 }

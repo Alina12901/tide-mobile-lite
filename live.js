@@ -5,7 +5,7 @@ const tools={'设定与连接':[['世界书','book'],['API 连接','api'],['预�
 function menuItem(k,name,to=name){return `<button class="tool" data-go="${safe(to)}">${I(k)}<span>${safe(name)}</span><i class="tail">›</i></button>`}
 function closePanel(){if(!layer)return;dismissDeleteNotice();$('#shade').hidden=true;layer='';[...$('#app').children].forEach(node=>node.inert=false);if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})}
 function fail(err){pop('sheet','暂时无法打开','潮汐来信',`<p class="hint">${safe(err.message||'请稍后重试')}</p>`)}
-function appearance(){const night=host.appearance();document.documentElement.dataset.mode=night?'night':'day';const btn=$('#lightSwitch');btn.innerHTML=I(night?'sun':'moon');btn.ariaLabel=night?'切换日间模式':'切换夜间模式';btn.setAttribute('aria-pressed',String(night));const bg=host.tideStyle.read().overlay && host.tideStyle.read().background && host.background();$('#app').style.setProperty('--wall',bg||'none');if(!bg)$('#app').style.removeProperty('--wall');$('#app').classList.toggle('wall',Boolean(bg));
+function appearance(){const night=host.appearance();document.documentElement.dataset.mode=night?'night':'day';const btn=$('#lightSwitch');btn.innerHTML=I(night?'sun':'moon');btn.ariaLabel=night?'切换日间模式':'切换夜间模式';btn.setAttribute('aria-pressed',String(night));$('#app').style.removeProperty('--wall');$('#app').classList.remove('wall');
     const hero = host.heroGlobal?.() && host.globalBackground?.();
     $('#app').style.setProperty('--hero-wall', hero || 'none');
     $('#app').classList.toggle('globalHero', Boolean(hero));}

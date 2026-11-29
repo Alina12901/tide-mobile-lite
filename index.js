@@ -3,10 +3,11 @@ import { background_settings } from '/scripts/backgrounds.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
 const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
+import {power_user} from '/scripts/power-user.js';
 import {createAppearance} from './appearance.js';
 const root = document.documentElement;
 const pref = () => ctx().accountStorage;
-const tideStyle = createAppearance(pref);
+const tideStyle = createAppearance(pref,power_user);
 const showLauncher = () => pref().getItem('tide-mobile-launcher') !== '0';
 const reopenHint = '如果想再打开，就在魔术棒里或是拓展这打开，浮在页面上的按钮可以选择存在或关闭。';
 const original = () => pref().getItem('tide-mobile-original') === '1';
@@ -247,7 +248,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.1.9</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.2.0</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;

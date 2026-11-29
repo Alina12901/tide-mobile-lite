@@ -7,7 +7,7 @@ function selectors(text) {
     return [...parts,text.slice(start).trim()];
 }
 export function compileTheme(sheet) {
-    const groups={avatar:[],colors:[],font:[],background:[]}, vars=[],faces=[];
+    const groups={avatar:[],colors:[],font:[]}, vars=[],faces=[];
     const walk=(rules,conditions=[])=>{for(const rule of rules){
         const wrap=text=>conditions.reduceRight((v,q)=>`${q}{${v}}`,text);
         if(rule.type===CSSRule.FONT_FACE_RULE){faces.push(wrap(rule.cssText));continue}
@@ -24,16 +24,12 @@ export function compileTheme(sheet) {
             if(base||text){if(st.fontFamily)emit('font',base?'#chat .mes .mes_text':s,[['font-family','--tide-layer-font']]);}
             if(/\.ch_name$/.test(s))emit('colors',s+' :where(.name_text)',[['color'],['color','--tide-name-ink']]);
             if(/\.name_text$/.test(s))emit('colors',s,[['color','--tide-name-ink']]);
-            if(text){emit('colors',s,[['color'],['text-shadow'],['text-decoration-color'],['-webkit-text-fill-color'],['background-image'],['background-color'],['background-clip']]);}
-            if(/#bg1\b/.test(s)&&!s.includes('::'))emit('background',s,[['background-image','--tide-theme-wall']]);
-            if(!/(?:\.mesAvatarWrapper|\.avatar)\b/.test(s)||/zoomed_avatar|character_select|welcomePanel|#rm_|#right-nav/.test(s))continue;
-            // Reuse the original declaration block and cascade. Guard its subject,
-            // not its ancestors: a sibling selector must not style the message body.
-            const pseudo=s.match(/::?[\w-]+(?:\([^()]*\))?$/)?.[0];
-            const tail=pseudo && (pseudo.startsWith('::') || /^:(before|after)$/.test(pseudo)) ? pseudo : '';
-            const subject=tail?s.slice(0,-tail.length):s;
-            const guard=':where(#chat .mesAvatarWrapper,#chat .mesAvatarWrapper *)';
-            groups.avatar.push(wrap(`${mapped('avatar',subject+guard+tail)}{${st.cssText}}`));
+            if(text && !s.includes('::')){emit('colors',s,[['color'],['text-shadow'],['text-decoration-color'],['-webkit-text-fill-color'],['text-decoration-line']]);}
+            // Basic avatar only: no pseudo-elements, layout, badges or images.
+            if(/\.avatar(?:\s*>?\s*img)?$/.test(s) && !/character_select|zoomed_avatar|#rm_/.test(s)){
+                const sel=s.includes('#chat')?s:s.replace(/\.avatar\b/ ,':is(#chat .avatar)');
+                emit('avatar',sel,[['border-radius','--tide-basic-radius'],['object-position','--tide-basic-position']]);
+            }
         }
     }};
     if(sheet)walk(sheet.cssRules);

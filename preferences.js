@@ -26,8 +26,8 @@ window.applyTideUpdate = state => {
 };
 function layerPanel() {
     const p = host.tideStyle.read();
-    const choices = [['background','酒馆背景'],['font','聊天字体'],['colors','聊天配色'],['avatar','头像装饰']];
-    pop('sheet','美化叠加设置','APPEARANCE', `<p class="hint" role="status">${p.overlay?'当前：叠加酒馆主题':'当前：潮汐原生'}</p><label class="tideChoice"><input type="checkbox" id="overlayToggle" ${p.overlay?'checked':''}>叠加其他美化</label>${choices.map(([key,name])=>`<label class="tideChoice"><input type="checkbox" data-layer-key="${key}" ${p[key]?'checked':''} ${p.overlay?'':'disabled'}>${name}</label>`).join('')}<div class="tideControls"><button id="resetLayers">恢复潮汐原生</button></div>`);
+    const choices = [['font','聊天字体'],['colors','聊天配色'],['avatar','头像形状与裁切']];
+    pop('sheet','美化叠加设置','APPEARANCE', `<p class="hint" role="status">${p.overlay?'当前：叠加酒馆主题':'当前：潮汐原生'}</p><label class="tideChoice"><input type="checkbox" id="overlayToggle" ${p.overlay?'checked':''}>叠加其他美化</label>${choices.map(([key,name])=>`<label class="tideChoice"><input type="checkbox" data-layer-key="${key}" ${p[key]?'checked':''} ${p.overlay?'':'disabled'}>${name}</label>`).join('')}<p class="hint">只沿用头像本体，不含装饰框、底签和布局。恢复原生会同时重置阅读设置、日夜模式和首页题图。</p><div class="tideControls"><button id="resetLayers">恢复潮汐原生</button></div>`);
     $('#overlayToggle').onchange = e => { host.tideStyle.save({overlay:e.target.checked}); appearance(); layerPanel(); };
     for (const el of document.querySelectorAll('[data-layer-key]')) el.onchange = () => { host.tideStyle.save({[el.dataset.layerKey]:el.checked}); appearance(); };
     $('#resetLayers').onclick = () => { host.tideStyle.resetLayers(); appearance(); layerPanel(); };

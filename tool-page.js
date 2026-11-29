@@ -25,8 +25,19 @@ export async function openTool({id,label,scope,book,theme,back}){
     }
     if(summary){intro.innerHTML='<small></small><b></b>';intro.querySelector('small').textContent=summary[0];refreshSummary();panel.prepend(intro);panel.addEventListener('change',refreshSummary)}
     const wasOpen=panel.classList.contains('openDrawer'), prev=document.activeElement, scroll=panel.scrollTop;
+    // The host mounts this menu outside its drawer. A touch on a format must
+    // not dismiss the drawer before the host receives the subsequent click.
+    const formats=id==='rightNavHolder' && document.getElementById('export_format_popup');
+    const inside=e=>e.stopPropagation();
+    if(formats)for(const name of ['touchstart','mousedown'])formats.addEventListener(name,inside);
+    function releaseFormats(){
+        if(!formats)return;
+        for(const name of ['touchstart','mousedown'])formats.removeEventListener(name,inside);
+        // Toggle through the host so its private open flag is reset as well.
+        if(formats.getClientRects().length)panel.querySelector('#export_button')?.click();
+    }
     let live=true,opened=false;
-    function close(){if(!live)return;live=false;session=null;observer.disconnect();intro.remove();panel.removeEventListener('change',refreshSummary);window.removeEventListener('keydown',esc,true);if(!wasOpen && panel.classList.contains('openDrawer'))toggle.click();panel.scrollTop=scroll;delete panel.dataset.tidePage;delete drawer.dataset.tideTarget;delete root.dataset.tideTool;head.remove();back?.();if(prev?.isConnected)prev.focus?.({preventScroll:true})}
+    function close(){if(!live)return;live=false;session=null;observer.disconnect();releaseFormats();intro.remove();panel.removeEventListener('change',refreshSummary);window.removeEventListener('keydown',esc,true);if(!wasOpen && panel.classList.contains('openDrawer'))toggle.click();panel.scrollTop=scroll;delete panel.dataset.tidePage;delete drawer.dataset.tideTarget;delete root.dataset.tideTool;head.remove();back?.();if(prev?.isConnected)prev.focus?.({preventScroll:true})}
     function esc(e){if(e.key!=='Escape'||document.querySelector('dialog[open], .select2-container--open, #shadow_popup:not([style*="display: none"])')?.getClientRects().length)return;e.stopImmediatePropagation();e.preventDefault();close()}
     const observer=new MutationObserver(()=>{if(panel.classList.contains('openDrawer'))opened=true;else if(opened)close()});observer.observe(panel,{attributes:true,attributeFilter:['class']});
     session={close};ret.onclick=close;window.addEventListener('keydown',esc,true);root.dataset.tideTool='';drawer.dataset.tideTarget='';panel.dataset.tidePage='';document.body.append(head);

@@ -1,8 +1,8 @@
 {
   "author": "星垂",
   "source": "https://github.com/Alina12901/tide-mobile-lite",
-  "version": "1.3.19",
-  "code": "XC-TIDE-1.3.19-D9D8126EB7E6",
+  "version": "1.3.20",
+  "code": "XC-TIDE-1.3.20-80D0FFFEB55B",
   "sha256": {
     "atlas-store.js": "934b6ff38144f5479f8bf2a752395eca297bc8ebadc7df052d12e5a920fff7eb",
     "atlas.css": "6f01ceae18886db5c037ec4deb3401614a7a9bd5fb2d4b0c0c0076d10a35d52a",
@@ -15,12 +15,12 @@
     "ledger.js": "b6bda4d233e2054e0a938d1f29131db96c739a707c86a3d5effb4c3423bd8633",
     "letter.webp": "b3da6806e8e5d70ad5904cad3ba43cf5048a87aa2e7f0f9515fc783713dd4254",
     "live.js": "50a1f494e02a2901e35d59616534654f19f665d20bf09b643cce277e64d2c8cc",
-    "manifest.json": "8fb97ae0053bd5a497c5a785267af9efe9965bc5816b310795bcda1663af7c40",
+    "manifest.json": "e12a84e59ca11bf2767e0a55bd9c15e6373ab05db5985df2d7245c8e32199d5b",
     "profile.js": "910a5d94c0f0b4d36e70adca4cf193cecb9b5a00a00d1995cc9f95e9eccb1a79",
     "reading-notes.js": "6229912e9d49ad7bc336bf34739059ffbb921a24cdb579f8e4eed4d89e3fd340",
     "shell.html": "2b9a6c74e2768fd3d03a82c2be038d1bc996104bff2de7a85b0ca48fd2a3ee06",
-    "tool-page.js": "07578e220265bf85bea67c14d3f6dbcd345c3cc023a6f370a83ae904adab9173",
-    "updates.js": "e9e393e0b13d9cfa2f30f1cd43dcd68e2b8a276595ac72c97690684343198df5",
+    "tool-page.js": "66aa0c03d562ad7a6dd2f5d3b974c62960401d923ccee3a1afb29d4168c98a54",
+    "updates.js": "54faa85847271c553cb69634d9a58074760b9f5d4b17a859f95ef8b12278cf42",
     "usage-tracker.css": "eeaa18d750cf8a4e5cbb4c767b697ce17e41aea9ea4e9319c48aeb202d61b5da",
     "usage-tracker.js": "35cf5ef7258a43ef0321bf9af91fb02aefe10f13d1701d6cd8cb9623087815de"
   }

@@ -34,7 +34,7 @@ async function probe(context, manual) {
     const version = versions.sort(compare).at(-1);
     const difference = compare(version, installed);
     const state = {version, installed, time:Date.now(), available:difference>0,
-        message:difference>0 ? `有新版 ${version}（当前 ${installed}），请到酒馆扩展管理中更新。` : difference===0 ? `已是最新版 ${installed}。` : `当前版本 ${installed}，查询线路还在同步，请稍后再查。`};
+        message:difference>0 ? `有新版 ${version}（当前 ${installed}），可以立即更新。` : difference===0 ? `已是最新版 ${installed}。` : `当前版本 ${installed}，查询线路还在同步，请稍后再查。`};
     if (difference>=0) context.accountStorage.setItem(cacheKey, JSON.stringify(state));
     return state;
 }
@@ -46,4 +46,18 @@ export function checkTideUpdate(context, manual=false) {
     request.manual = manual;
     pending = request;
     return request;
+}
+
+export async function installTideUpdate(context, version) {
+    const {extensionTypes} = await import('/scripts/extensions.js');
+    const directory = decodeURIComponent(new URL('.', import.meta.url).pathname.split('/').filter(Boolean).at(-1));
+    const response = await fetch('/api/extensions/update', {
+        method: 'POST', headers: context.getRequestHeaders(),
+        body: JSON.stringify({extensionName:directory, global:extensionTypes['third-party/'+directory] === 'global'}),
+    });
+    if (response.status === 403) throw Error('请使用管理员账号更新这个全局扩展。');
+    if (!response.ok) throw Error('下载失败，请确认酒馆能连接安装仓库，再点重试。');
+    const installed = await readVersion(localManifest);
+    if (compare(installed, version) < 0) throw Error(`安装仓库当前提供 ${installed}，请稍后重试。`);
+    return installed;
 }

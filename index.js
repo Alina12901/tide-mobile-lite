@@ -192,6 +192,31 @@ function openFromMenu() {
     show();
 }
 launcher.onclick = openFromMenu;
+let updateView;
+function displayUpdate(view) {
+    updateView = view;
+    frame.contentWindow?.applyTideUpdate?.(view);
+    const section = document.querySelector('#tide-launch-settings');
+    if (!section) return;
+    const action = section.querySelector('[data-install]');
+    action.style.display = view.action ? '' : 'none';
+    action.textContent = view.action || '';
+    action.disabled = view.phase === 'installing';
+    section.querySelector('[data-version]').textContent = view.message;
+}
+async function updateAction() {
+    if (updateView?.phase === 'ready') return window.location.reload();
+    if (!updateView?.available || updateView.phase === 'installing') return;
+    const prior = updateView;
+    displayUpdate({...prior, phase:'installing', action:'正在下载…', message:'正在从安装仓库下载更新…'});
+    try {
+        const {installTideUpdate} = await import('./updates.js');
+        const version = await installTideUpdate(ctx(), prior.version);
+        displayUpdate({...prior, phase:'ready', action:'刷新启用', message:`${version} 已下载，准备好后可以刷新启用。`});
+    } catch (error) {
+        displayUpdate({...prior, phase:'failed', action:'重试更新', message:error.message || '下载失败，请重试。'});
+    }
+}
 function mountLaunchControls() {
     const settings = document.getElementById('extensions_settings');
     if (settings && !document.getElementById('tide-launch-settings')) {
@@ -205,7 +230,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.1.1</small><button type="button" class="menu_button" data-check>检查更新</button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.1.2</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -232,7 +257,9 @@ function mountLaunchControls() {
             try { status.textContent = (await window.starTideMobile.updateState(true)).message; }
             catch { status.textContent = '连接失败，请稍后重试。'; }
         };
+        section.querySelector('[data-install]').onclick = updateAction;
         settings.append(section);
+        if (updateView) displayUpdate(updateView);
     }
     const menu = document.getElementById('extensionsMenu');
     if (menu && !document.getElementById('tide-wand-launch')) {
@@ -294,13 +321,13 @@ window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),c
             return '';
         }
     },
+    updateAction,
     async updateState(manual = false) {
+        if (['installing','ready'].includes(updateView?.phase)) return updateView;
         const { checkTideUpdate } = await import('./updates.js');
         const state = await checkTideUpdate(ctx(), manual);
-        frame.contentWindow?.applyTideUpdate?.(state);
-        const status = document.querySelector('#tide-launch-settings [data-version]');
-        if (status) status.textContent = state.message;
-        return state;
+        if (!['installing','ready'].includes(updateView?.phase)) displayUpdate({...state, action:state.available?'立即更新':''});
+        return updateView;
     },
     background(){return document.querySelector('#bg1')?.style.backgroundImage||''},
     async books(ch){const {world_info}=await import('/scripts/world-info.js');return [...new Set([ch.data?.extensions?.world,...(world_info.charLore?.find(x=>x.name===ch.avatar.replace(/\.[^.]+$/,''))?.extraBooks||[]),ch.data?.character_book?.name].filter(Boolean))].join('、')},

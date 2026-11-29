@@ -5,11 +5,22 @@ function drawVersionNotice() {
     if (!hero) return;
     $('#home .versionNotice')?.remove();
     if (!latestTideUpdate?.available || ctx().accountStorage.getItem('tide-snooze') === updateIdentity()) return;
-    hero.insertAdjacentHTML('afterend', `<div class="glass tideControls versionNotice"><b>潮汐来信有新版本</b><button data-go="version-details">查看更新</button><button data-go="later">稍后</button></div>`);
+    hero.insertAdjacentHTML('afterend', `<div class="glass tideControls versionNotice"><b>${latestTideUpdate.phase==='ready'?'更新已下载':'潮汐来信有新版本'}</b><button data-go="version-details">查看更新</button><button data-go="later">稍后</button></div>`);
+}
+function renderInstallButton() {
+    const button = $('[data-install-tide]');
+    if (!button) return;
+    button.hidden = !latestTideUpdate?.action;
+    button.textContent = latestTideUpdate?.action || '';
+    button.disabled = latestTideUpdate?.phase === 'installing';
+    button.onclick = () => host.updateAction();
 }
 window.applyTideUpdate = state => {
     latestTideUpdate = state;
     versionState = state.message;
+    const status = $('[data-update-status]');
+    if (status) status.textContent = versionState;
+    renderInstallButton();
     $('#right').toggleAttribute('data-update', state.available);
     drawVersionNotice();
 };

@@ -67,6 +67,11 @@ dock.id = 'tide-mobile-dock';
 dock.hidden = true;
 dock.append(launcher);
 let toolModule;
+let toolCurtain;
+function clearToolCurtain(curtain) {
+    curtain?.remove();
+    if (curtain === toolCurtain) toolCurtain = null;
+}
 let portraitViewer;
 document.addEventListener('click', event => {
     if (!root.hasAttribute('data-tide-reading')) return;
@@ -174,7 +179,7 @@ function appearance(){
 }
 function toggleNight(){pref().setItem('tide-mobile-night',appearance()?'0':'1');return appearance()}
 
-function hide(){finishStartup();reading(false);toolModule?.closeTool();frame.hidden=true;frame.contentWindow?.suspendTide?.();appearance()}
+function hide(){clearToolCurtain(toolCurtain);finishStartup();reading(false);toolModule?.closeTool();frame.hidden=true;frame.contentWindow?.suspendTide?.();appearance()}
 function show(){
     if (!mobile.matches) return;
     pref().setItem('tide-mobile-original','0');
@@ -230,7 +235,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.1.4</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.1.5</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -291,8 +296,35 @@ window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),c
         }
     },
     restore(){pref().setItem('tide-mobile-original','1');hide()},
-    async drawer(label,options={}){const id=drawerIds[label];if(!id)throw Error('这个工具暂时不可用');toolModule=await import('./tool-page.js');if(!mobile.matches||original()||frame.hidden)return;
-        return toolModule.openTool({id,label,book:options.book,scope:options.scope,back:()=>{frame.contentWindow?.refreshTideTheme?.();options.after?.()}})},
+    async drawer(label, options={}) {
+        const id = drawerIds[label];
+        if (!id) throw Error('这个工具暂时不可用');
+        if (toolCurtain || !mobile.matches || original() || frame.hidden) return;
+        const curtain = document.createElement('div');
+        curtain.id = 'tide-tool-curtain';
+        curtain.setAttribute('aria-hidden', 'true');
+        toolCurtain = curtain;
+        document.body.append(curtain);
+        try {
+            toolModule = await import('./tool-page.js');
+            if (!curtain.isConnected) return;
+            await toolModule.openTool({id, label, book:options.book, scope:options.scope, back:()=>{
+                curtain.removeAttribute('data-ready');
+                try {
+                    frame.contentWindow?.refreshTideTheme?.();
+                    options.after?.();
+                } finally {
+                    requestAnimationFrame(()=>requestAnimationFrame(()=>clearToolCurtain(curtain)));
+                }
+            }});
+            requestAnimationFrame(()=>requestAnimationFrame(()=>{
+                if (curtain.isConnected && root.hasAttribute('data-tide-tool')) curtain.dataset.ready = '';
+            }));
+        } catch (error) {
+            clearToolCurtain(curtain);
+            throw error;
+        }
+    },
     async linkedBooks(ch){const {world_info}=await import('/scripts/world-info.js');return [...new Set([ch?.data?.extensions?.world,...(world_info?.charLore?.find(x=>x.name===ch?.avatar?.replace(/\.[^.]+$/,''))?.extraBooks||[]),ch?.data?.character_book?.name].filter(Boolean))]},
     async removeHistory(row){return (await import('./history-host.js')).removeHistory(row,ctx)},
     async open({avatar,group,file}){if(opening)return;opening=true;try{

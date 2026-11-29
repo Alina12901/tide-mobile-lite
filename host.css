@@ -82,7 +82,12 @@ html[data-tide-night][data-tide-portrait][data-tide-mobile] #bg1{background-imag
 html[data-tide-tool]{--tt-ink:#413640;--tt-muted:#75616e;--tt-line:#95788855;--tt-card:#fbf6f0;--tt-bg:linear-gradient(161deg,#efded7,#f7ede6 53%,#e5d6de);--tt-head:calc(62px + env(safe-area-inset-top));--tt-field:#fffcf8}
 html[data-tide-tool][data-tide-night]{--tt-ink:#f4eaf1;--tt-muted:#d3c3d4;--tt-line:#bfaac04d;--tt-card:#393541;--tt-bg:linear-gradient(160deg,#302c39,#292632 60%,#332f41);--tt-field:#453d4b;color-scheme:dark}
 html[data-tide-tool] #tide-mobile-shell{z-index:2985;pointer-events:none;visibility:hidden}html[data-tide-tool] #tide-mobile-dock{display:none!important}
-html[data-tide-tool] body::after{content:'';position:fixed;inset:0;z-index:2991;background:var(--tt-bg)}
+#tide-tool-curtain {
+    position:fixed; inset:0; width:100vw; height:100dvh; z-index:30000; pointer-events:auto;
+    background:linear-gradient(161deg,#efded7,#f7ede6 53%,#e5d6de);
+}
+html[data-tide-night] #tide-tool-curtain { background:linear-gradient(160deg,#302c39,#292632 60%,#332f41); }
+html[data-tide-tool] #tide-tool-curtain[data-ready] { z-index:2991; pointer-events:none; }
 html[data-tide-tool] #top-settings-holder{position:fixed!important;inset:0!important;width:100%!important;height:0!important;min-height:0!important;z-index:3005!important;pointer-events:none;transform:none;backdrop-filter:none}
 html[data-tide-tool] #top-settings-holder>.drawer:not([data-tide-target]),html[data-tide-tool] #top-settings-holder>.drawer>.drawer-toggle{visibility:hidden!important;pointer-events:none!important}
 html[data-tide-tool] #top-settings-holder [data-tide-page]{--SmartThemeBodyColor:var(--tt-ink);--SmartThemeBlurTintColor:var(--tt-card);--SmartThemeBorderColor:var(--tt-line);--SmartThemeShadowColor:transparent;pointer-events:auto;position:fixed!important;inset:var(--tt-head) 0 0!important;transform:none!important;width:min(100%,680px)!important;min-width:0!important;max-width:100%!important;height:calc(100dvh - var(--tt-head))!important;max-height:none!important;margin:0 auto!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;padding:14px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--tt-ink)!important;background:var(--tt-bg)!important;backdrop-filter:none!important;transition:none!important}

@@ -257,8 +257,9 @@ window.starTideMobile={reasoningStatus: () => reasoningStatus(ctx()),ctx,appeara
     async drawer(label,options={}){const id=drawerIds[label];if(!id)throw Error('这个工具暂时不可用');toolModule=await import('./tool-page.js');if(!mobile.matches||original()||frame.hidden)return;
         return toolModule.openTool({id,label,book:options.book,scope:options.scope,theme:toggleNight,back:()=>{frame.contentWindow?.refreshTideTheme?.();options.after?.()}})},
     async linkedBooks(ch){const {world_info}=await import('/scripts/world-info.js');return [...new Set([ch?.data?.extensions?.world,...(world_info?.charLore?.find(x=>x.name===ch?.avatar?.replace(/\.[^.]+$/,''))?.extraBooks||[]),ch?.data?.character_book?.name].filter(Boolean))]},
+    async removeHistory(row){return (await import('./history-host.js')).removeHistory(row,ctx)},
     async open({avatar,group,file}){if(opening)return;opening=true;try{
-        const c=ctx();if(group){if(String(c.groupId)!==String(group)||c.chatId!==file)await c.openGroupChat(group,file)}
+        const c=ctx();if(group){if(String(c.groupId)!==String(group)){const {openGroupById}=await import('/scripts/group-chats.js');await openGroupById(group)}if(String(ctx().groupId)!==String(group))throw Error('暂时无法切换群聊');if(ctx().chatId!==file)await c.openGroupChat(group,file)}
         else {const id=c.characters.findIndex(x=>x?.avatar===avatar);if(id<0)throw Error('该角色已不在角色库中');if(c.groupId||String(c.characterId)!==String(id))await c.selectCharacterById(id,{switchMenu:false});if(String(ctx().characterId)!==String(id))throw Error('暂时无法切换角色，请稍后重试');if(file&&ctx().chatId!==file)await ctx().openCharacterChat(file)}
         if (mobile.matches && !original()) {
             syncPortrait();

@@ -140,7 +140,17 @@ async function refreshUpdate(manual) {
     if (status()) status().textContent = versionState;
 }
 window.addEventListener('load', () => setTimeout(() => refreshUpdate(false), 1600), {once:true});
-function route(n){if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return pop('sheet',n,'CHAT HISTORY',`<div class="glass">${recentList()}</div>`);if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
+async function openHistory(){
+    pop('sheet','聊天记录','CHAT HISTORY','<div data-history></div>');
+    const box=$('[data-history]'),alive=()=>box.isConnected && layer==='聊天记录' && !$('#shade').hidden;
+    const {mountHistory}=await import('./history.js');
+    if(alive())await mountHistory(box,{ctx,host,noteOf,safe,alive,afterDelete:r=>{
+        requestId++;
+        recents=recents.filter(x=>!(x.group===r.group && x.avatar===r.avatar && x.file===r.file));
+        if($('#home .recentShort')){ $('#home .recentShort').innerHTML=recentList(); $('#home [data-resume]').innerHTML=resumeContent(); }
+    }});
+}
+function route(n){if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return openHistory();if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
 window.showTideHome=async()=>{appearance();go('home');const seq=++requestId;try{const res=await fetch('/api/chats/recent',{method:'POST',headers:ctx().getRequestHeaders(),body:JSON.stringify({max:16,pinned:[]})});if(!res.ok)throw Error();const data=await res.json();if(seq!==requestId)return;recents=data.map(noteOf).filter(Boolean);recentError=false}catch{if(seq!==requestId)return;recentError=true}if(page==='home'){
     $('#home [data-resume]').innerHTML=resumeContent();
     $('#home .recentShort').innerHTML=recentList();

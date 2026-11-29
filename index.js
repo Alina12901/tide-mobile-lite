@@ -246,7 +246,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.1.6</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.1.7</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -377,7 +377,7 @@ window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),c
         if (!['installing','ready'].includes(updateView?.phase)) displayUpdate({...state, action:state.available?'立即更新':''});
         return updateView;
     },
-    background(){return document.querySelector('#bg1')?.style.backgroundImage||''},
+    background(){const bg=document.querySelector('#bg1');return (bg && getComputedStyle(bg).getPropertyValue('--tide-theme-wall').trim()) || bg?.style.backgroundImage || ''},
     async books(ch){const {world_info}=await import('/scripts/world-info.js');return [...new Set([ch.data?.extensions?.world,...(world_info.charLore?.find(x=>x.name===ch.avatar.replace(/\.[^.]+$/,''))?.extraBooks||[]),ch.data?.character_book?.name].filter(Boolean))].join('、')},
 };
 function adapt(){mountLaunchControls();if(!mobile.matches)hide();else if(!original())show();appearance()}
@@ -398,6 +398,6 @@ ctx().eventSource.on(ctx().eventTypes.APP_READY,async () => {
 });
 for(const event of ['CHAT_CHANGED','GROUP_UPDATED','MESSAGE_RECEIVED']){
     const type=ctx().eventTypes[event];
-    if(type)ctx().eventSource.on(type,()=>{if(event==='CHAT_CHANGED' && tideStyle.read().overlay)tideStyle.refresh(true);if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.hasAttribute('data-tide-reading'))frame.contentWindow?.refreshChatTitle?.()});
+    if(type)ctx().eventSource.on(type,()=>{if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.hasAttribute('data-tide-reading'))frame.contentWindow?.refreshChatTitle?.()});
 }
 

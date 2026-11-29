@@ -270,18 +270,37 @@ html[data-tide-reading] #chat .edit_textarea {
     background: #302934;
 }
 html[data-tide-mobile][data-tide-mobile] #chat .mes_block > .mes_text {
-    font-family:var(--tide-reader-face,system-ui,sans-serif)!important;
+    font-family:var(--tide-reader-face,var(--tide-layer-font,system-ui,sans-serif))!important;
     font-size:var(--tide-reader-size,14px)!important;
     line-height:var(--tide-reader-line,1.7)!important;
 }
 html[data-tide-mobile][data-tide-reading] #chat .mes .mesAvatarWrapper,
 html[data-tide-mobile][data-tide-reading] #chat .mes .mesAvatarWrapper .avatar { display:block!important;position:relative!important;transform:none!important; }
 html[data-tide-mobile][data-tide-reading] #chat .ch_name .name_text {color:white!important;text-shadow:0 1px 3px #181120,0 0 4px #181120}
-html[data-tide-mobile][data-tide-layer-colors] #chat .mes_block > .mes_text {color:var(--tide-layer-text,white)!important}
-html[data-tide-mobile][data-tide-layer-colors] #chat .mes_text q {color:var(--tide-layer-quote)!important;-webkit-text-fill-color:currentColor;background:none}
-html[data-tide-mobile][data-tide-layer-colors] #chat .ch_name .name_text {color:var(--tide-layer-name,white)!important;background:var(--tide-layer-name-bg,#17151b);border-radius:4px;padding-inline:3px}
-html[data-tide-mobile][data-tide-layer-avatar] #chat .mes .avatar {box-shadow:var(--tide-avatar-shadow);border:var(--tide-avatar-border);box-sizing:border-box;overflow:visible}
-html[data-tide-mobile][data-tide-layer-avatar] #chat .mes .avatar::before,
-html[data-tide-mobile][data-tide-layer-avatar] #chat .mes .avatar::after {content:'';position:absolute;inset:-4px;pointer-events:none;background:var(--tide-frame-before) center / contain no-repeat}
-html[data-tide-mobile][data-tide-layer-avatar] #chat .mes .avatar::after {background-image:var(--tide-frame-after)}
-html[data-tide-mobile][data-tide-reading][data-tide-layer-bg] #bg1 {background-image:linear-gradient(#100e2070,#0c091598),var(--tide-user-wall,none)!important}
+html[data-tide-mobile][data-tide-layer-colors] #chat .mes_block > .mes_text {color:var(--SmartThemeBodyColor,white)!important}
+html[data-tide-mobile][data-tide-layer-colors] #chat .mes_text q {color:var(--SmartThemeQuoteColor)!important;-webkit-text-fill-color:currentColor;background:none}
+html[data-tide-mobile][data-tide-layer-colors] #chat .mes_text em {color:var(--SmartThemeEmColor,inherit)}
+html[data-tide-mobile][data-tide-layer-avatar] #chat .mesAvatarWrapper .avatar {overflow:visible;box-sizing:border-box}
+html[data-tide-mobile][data-tide-reading][data-tide-layer-bg] #bg1 {background-image:linear-gradient(#100e2070,#0c091598),var(--tide-theme-wall,var(--tide-user-wall,none))!important}
+
+/* A plugin panel inserted after the message (including a Shadow DOM host)
+   gets its own row. Leave its contents and the Tavern's edit state alone. */
+html[data-tide-reading] #chat .mes > .mes_block:has(> .mes_text ~ :not(.mes_media_wrapper,.mes_file_wrapper,.mes_bias,script,style)) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch;
+    & > .ch_name { position:relative !important; inset:auto !important; float:none !important; height:auto !important; margin-block:0 8px !important; }
+    & > .ch_name > :is(.mes_buttons,.mes_edit_buttons) {
+        position:static !important; inset:auto !important; transform:none !important; float:none !important;
+        flex:0 1 100%; min-width:0; height:auto !important; justify-content:flex-end; gap:4px;
+    }
+    & > .ch_name .extraMesButtons { max-width:100%; min-width:0; flex-wrap:wrap; }
+    & > .mes_text ~ :not(.mes_media_wrapper,.mes_file_wrapper,.mes_bias,script,style) { flex:none; max-width:100%; }
+}
+
+/* Pair the chosen name ink with a contrasting backing on supporting engines. */
+@supports (background-color:contrast-color(white)) {
+    html[data-tide-mobile][data-tide-layer-colors] #chat .ch_name .name_text {
+        background-color:contrast-color(var(--tide-name-ink,white));border-radius:4px;padding-inline:3px;
+    }
+}

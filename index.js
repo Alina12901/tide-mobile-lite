@@ -2,7 +2,7 @@ import { mountSavedNotes, reasoningStatus } from './reading-notes.js';
 import { background_settings } from '/scripts/backgrounds.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
-const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
+const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-width:1280px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
 import {power_user} from '/scripts/power-user.js';
 import {createAppearance} from './appearance.js';
 const root = document.documentElement;
@@ -152,19 +152,22 @@ function reading(active, visitingDesk = false) {
     if (!active && portraitViewer?.open) portraitViewer.close();
     const enabled = active && mobile.matches && !original();
     const chat = document.getElementById('chat');
-    if (visitingDesk && chat && root.hasAttribute('data-tide-reading')) {
+    if (visitingDesk && chat && root.matches('[data-tide-reading],[data-tide-host-chat]')) {
         const c = ctx();
         deskBookmark = { chat, messages:c.chat, id:c.chatId, top:chat.scrollTop,
             atBottom:chat.scrollHeight-chat.clientHeight-chat.scrollTop < 4 };
     }
-    root.toggleAttribute('data-tide-reading', enabled);
+    const prefs=tideStyle.read(), hostChat=enabled && prefs.overlay && prefs.hostChat;
+    root.toggleAttribute('data-tide-host-chat', hostChat);
+    root.toggleAttribute('data-tide-reading', enabled && !hostChat);
+    appearance();
     if(enabled)tideStyle.refresh();
     if (visitingDesk) return;
     if (enabled && deskBookmark?.chat === chat && deskBookmark.messages === ctx().chat && deskBookmark.id === ctx().chatId) {
         chat.scrollTop = deskBookmark.atBottom ? chat.scrollHeight : deskBookmark.top;
     }
     deskBookmark = null;
-    if (enabled && chat) stopCompactReasoning ??= compactReasoning(chat);
+    if (enabled && !hostChat && chat) stopCompactReasoning ??= compactReasoning(chat);
     else if (stopCompactReasoning) {
         stopCompactReasoning();
         stopCompactReasoning = null;
@@ -181,7 +184,7 @@ function syncPortrait(){
     root.toggleAttribute('data-tide-portrait',Boolean(avatar));
 }
 function appearance(){
-    const active = mobile.matches && !original();
+    const active = mobile.matches && !original() && !root.hasAttribute('data-tide-host-chat');
     root.toggleAttribute('data-tide-mobile', active);
     tideStyle.activate(active);
     if(active) root.style.setProperty('--tide-user-wall', window.starTideMobile?.globalBackground() || 'none');
@@ -248,7 +251,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.2.0</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.2.1</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -400,6 +403,6 @@ ctx().eventSource.on(ctx().eventTypes.APP_READY,async () => {
 });
 for(const event of ['CHAT_CHANGED','GROUP_UPDATED','MESSAGE_RECEIVED']){
     const type=ctx().eventTypes[event];
-    if(type)ctx().eventSource.on(type,()=>{if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.hasAttribute('data-tide-reading'))frame.contentWindow?.refreshChatTitle?.()});
+    if(type)ctx().eventSource.on(type,()=>{if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.matches('[data-tide-reading],[data-tide-host-chat]'))frame.contentWindow?.refreshChatTitle?.()});
 }
 

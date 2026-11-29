@@ -1,5 +1,5 @@
 import {compileTheme} from './theme-layers.js';
-const defaults = { overlay:false, font:false, colors:false, avatar:false, face:'default', size:14, line:1.7 };
+const defaults = { overlay:false, font:false, colors:false, hostChat:false, face:'default', size:14, line:1.7 };
 const families = { system:'system-ui,sans-serif', song:'"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif' };
 const key='tide-appearance-v2';
 export function createAppearance(storage,hostPrefs) {
@@ -35,7 +35,7 @@ export function createAppearance(storage,hostPrefs) {
         if(next!==source){release();source=next;savedMedia=source?.getAttribute('media')??null;if(savedMedia){mediaQuery=window.matchMedia(savedMedia);mediaQuery.addEventListener('change',onMedia)}invalidate=true;}
         if(invalidate){compiled=null;projected=null;}
         if(source && source.media!=='not all')source.media='not all';
-        const layers=['font','colors','avatar'].filter(k=>p.overlay && p[k]);
+        const layers=['font','colors'].filter(k=>p.overlay && !p.hostChat && p[k]);
         const signature=layers.join('/');
         if(signature!==projected){
             if(layers.length && source?.sheet && (!savedMedia || window.matchMedia(savedMedia).matches)){

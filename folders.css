@@ -1,3 +1,6 @@
+.albumSortRow { display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--sub);font-size:13px; }
+.albumSortRow select { font:inherit;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:4px 8px; }
+.albumSortRow option { background:Canvas;color:CanvasText; }
 .folderShelf { margin:16px 0 8px; }
 .folderToolbar,.folderCaption { display:flex;align-items:center;gap:8px; }
 .folderToolbar { min-height:40px;margin:4px 0; }

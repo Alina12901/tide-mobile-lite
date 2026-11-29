@@ -230,7 +230,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.1.2</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.1.3</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -298,6 +298,7 @@ window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),c
     async open({avatar,group,file}){if(opening)return;opening=true;try{
         const c=ctx();if(group){if(String(c.groupId)!==String(group)){const {openGroupById}=await import('/scripts/group-chats.js');await openGroupById(group)}if(String(ctx().groupId)!==String(group))throw Error('暂时无法切换群聊');if(ctx().chatId!==file)await c.openGroupChat(group,file)}
         else {const id=c.characters.findIndex(x=>x?.avatar===avatar);if(id<0)throw Error('该角色已不在角色库中');if(c.groupId||String(c.characterId)!==String(id))await c.selectCharacterById(id,{switchMenu:false});if(String(ctx().characterId)!==String(id))throw Error('暂时无法切换角色，请稍后重试');if(file&&ctx().chatId!==file)await ctx().openCharacterChat(file)}
+        if (!group && avatar) pref().setItem('tide-last-play:' + avatar, String(Date.now()));
         if (mobile.matches && !original()) {
             syncPortrait();
             frame.contentWindow.showTideChat();

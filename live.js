@@ -63,13 +63,35 @@ function filterCards() {
     sentinel = new IntersectionObserver(entries => { if(entries.some(e=>e.isIntersecting)) drawBatch() }, {root:$('#album'),rootMargin:'180px'});
     drawBatch();
 }
+const albumSortKey = 'tide-album-sort';
+const albumNames = new Intl.Collator('zh-CN-u-co-pinyin', {numeric:true, sensitivity:'base'});
+function sortAlbum(mode) {
+    available.sort((a,b) => {
+        if (mode === 'recent' && a.lastPlayed !== b.lastPlayed) return b.lastPlayed - a.lastPlayed;
+        return albumNames.compare(a.ch.name || '', b.ch.name || '') || a.i - b.i;
+    });
+}
 async function gallery() {
     releaseCards();
     const ticket = generation;
     let folders;
     try { [flip, folders] = await Promise.all([import('./flip.js'),import('./folders.js')]); } catch { return fail(Error('相册暂时无法加载，请重试')); }
     if (ticket !== generation || page !== 'album') return;
-    available = ctx().characters.map((ch,i)=>({ch,i})).filter(x=>x.ch?.avatar);
+    const store = ctx().accountStorage;
+    available = [];
+    ctx().characters.forEach((ch,i) => {
+        if (!ch?.avatar) return;
+        const opened = Number(store.getItem('tide-last-play:' + ch.avatar)) || 0;
+        available.push({ch,i,lastPlayed:Math.max(opened, Number(ch.date_last_chat) || 0)});
+    });
+    const sortSelect = $('#albumSort');
+    sortSelect.value = store.getItem(albumSortKey) === 'name' ? 'name' : 'recent';
+    sortAlbum(sortSelect.value);
+    sortSelect.onchange = () => {
+        store.setItem(albumSortKey,sortSelect.value);
+        sortAlbum(sortSelect.value);
+        filterCards();
+    };
     folderShelf ??= folders.albumFolders({album:$('#album'), search:$('#searchLabel'), storage:()=>ctx().accountStorage,
         thumbnail:avatar=>ctx().getThumbnailUrl('avatar',avatar), escape:safe, close:closePanel, filter:filterCards,
         sheet:(title,body)=>{pop('sheet',title,'ALBUM',body);$('#shade').classList.add('folderDialog')}});

@@ -320,3 +320,24 @@ html[data-tide-mobile]:not([data-tide-portrait]) #bg1 {background:#302934!import
 html[data-tide-layer-colors] #chat {--SmartThemeBodyColor:var(--tide-ink-body,#fff);--SmartThemeEmColor:var(--tide-ink-em,#ded3dc);--SmartThemeUnderlineColor:var(--tide-ink-underline,#e8ddea);--SmartThemeQuoteColor:var(--tide-ink-quote,#d5c9fa);}
 
 @media(min-width:551px){html[data-tide-mobile][data-tide-reading] #chat .mes,html[data-tide-mobile][data-tide-reading] #form_sheld{max-width:min(100%,960px)}}
+
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-wall][data-tide-wall] #bg1 {
+    opacity:var(--tide-wall-opacity)!important;
+}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-custom-image][data-tide-custom-image] #bg1 {
+    background: center/cover no-repeat var(--tide-chosen-wall)!important;
+}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-shadow] #chat :is(.mes_text,.mes_reasoning,summary,.tide-saved-notes) ,
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-shadow] #chat :is(.mes_text,.mes_reasoning,.tide-saved-notes) * {
+    text-shadow:var(--tide-text-shadow)!important;
+}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-width][data-tide-width] #sheld {
+    width:var(--tide-chat-width)!important;max-width:100%!important;margin-inline:auto!important;left:0!important;right:0!important;
+}
+
+/* Also covers the standalone usage tracker when it owns the native popup. */
+.susage-popup .susage-popup-range {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);grid-template-areas:"label cost" "num num";gap:2px 8px;align-items:baseline;}
+.susage-popup-range > .susage-popup-range-label {grid-area:label;text-align:start;}
+.susage-popup-range > .susage-popup-num {grid-area:num;text-align:start;}
+.susage-popup-range > .susage-popup-cost {grid-area:cost;text-align:end;font-variant-numeric:tabular-nums;}
+.susage-popup .susage-popup-range > span {min-width:0;white-space:normal;overflow-wrap:anywhere;position:static;}

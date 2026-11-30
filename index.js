@@ -1,5 +1,6 @@
 import { mountSavedNotes, reasoningStatus } from './reading-notes.js';
 import { background_settings } from '/scripts/backgrounds.js';
+import {createSurface} from './reader-surface.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
 const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-width:1280px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
@@ -8,6 +9,7 @@ import {createAppearance} from './appearance.js';
 const root = document.documentElement;
 const pref = () => ctx().accountStorage;
 const tideStyle = createAppearance(pref,power_user);
+const surface = createSurface(ctx,root);
 const showLauncher = () => pref().getItem('tide-mobile-launcher') !== '0';
 const reopenHint = '如果想再打开，就在魔术棒里或是拓展这打开，浮在页面上的按钮可以选择存在或关闭。';
 const original = () => pref().getItem('tide-mobile-original') === '1';
@@ -160,6 +162,7 @@ function reading(active, visitingDesk = false) {
     const prefs=tideStyle.read(), hostChat=enabled && prefs.overlay && prefs.hostChat;
     root.toggleAttribute('data-tide-host-chat', hostChat);
     root.toggleAttribute('data-tide-reading', enabled && !hostChat);
+    if(enabled)surface.apply();
     appearance();
     if(enabled)tideStyle.refresh();
     if (visitingDesk) return;
@@ -251,7 +254,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.2.1</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.2.2</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -299,7 +302,7 @@ function mountLaunchControls() {
 }
 const drawerIds={'世界书':'WI-SP-button','API 连接':'sys-settings-button','预设与提示词':'ai-config-button','高级格式':'advanced-formatting-button','用户人设':'persona-management-button','群聊':'rightNavHolder','原版角色管理':'rightNavHolder','扩展与正则':'extensions-settings-button','酒馆背景':'backgrounds-button','用户设置':'user-settings-button'};
 let opening=false;
-window.starTideMobile={tideStyle,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,
+window.starTideMobile={tideStyle,surface,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,
     atlasStore:()=>import('./atlas-store.js'),
     ready() {
         if (!mobile.matches || original()) return;
@@ -403,6 +406,6 @@ ctx().eventSource.on(ctx().eventTypes.APP_READY,async () => {
 });
 for(const event of ['CHAT_CHANGED','GROUP_UPDATED','MESSAGE_RECEIVED']){
     const type=ctx().eventTypes[event];
-    if(type)ctx().eventSource.on(type,()=>{if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.matches('[data-tide-reading],[data-tide-host-chat]'))frame.contentWindow?.refreshChatTitle?.()});
+    if(type)ctx().eventSource.on(type,()=>{if(event!=='MESSAGE_RECEIVED'||ctx().groupId)syncPortrait();if(event==='CHAT_CHANGED' && root.matches('[data-tide-reading],[data-tide-host-chat]')){surface.apply();frame.contentWindow?.refreshChatTitle?.()}});
 }
 

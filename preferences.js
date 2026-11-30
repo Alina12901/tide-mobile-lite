@@ -30,16 +30,25 @@ function layerPanel() {
     pop('sheet','美化叠加设置','APPEARANCE', `<p class="hint" role="status">${p.overlay?'当前：叠加酒馆主题':'当前：潮汐原生'}</p><label class="tideChoice"><input type="checkbox" id="overlayToggle" ${p.overlay?'checked':''}>叠加其他美化</label>${choices.map(([key,name])=>`<label class="tideChoice"><input type="checkbox" data-layer-key="${key}" ${p[key]?'checked':''} ${p.overlay && (key==='hostChat'||!p.hostChat)?'':'disabled'}>${name}</label>`).join('')}<div class="tideControls"><button id="resetLayers">恢复潮汐原生</button></div>`);
     $('#overlayToggle').onchange = e => { host.tideStyle.save({overlay:e.target.checked}); appearance(); layerPanel(); };
     for (const el of document.querySelectorAll('[data-layer-key]')) el.onchange = () => { host.tideStyle.save({[el.dataset.layerKey]:el.checked}); appearance(); if(el.dataset.layerKey==='hostChat')layerPanel(); };
-    $('#resetLayers').onclick = () => { host.tideStyle.resetLayers(); appearance(); layerPanel(); };
+    $('#resetLayers').onclick = () => { host.tideStyle.resetLayers();host.surface.reset(); appearance(); layerPanel(); };
 }
 function readerPanel() {
     const style = host.tideStyle, p = style.read();
     pop('sheet','阅读设置','READING',`<label class="tideField">聊天字体<select id="readerFace"><option value="default">潮汐默认</option><option value="song">宋体</option><option value="system">系统字体</option></select></label><label class="tideField">字号 <input id="readerSize" type="range" min="12" max="28"><output id="sizeValue"></output></label><label class="tideField">行距 <input id="readerLine" type="range" min="1.2" max="2.4" step="0.1"><output id="lineValue"></output></label><p id="readerSample">潮声未歇，故事待续。<br>下一封信，会在月升时送达。</p><div class="tideControls"><button id="resetReader">恢复默认阅读设置</button></div>`);
     $('#readerFace').value=p.face; $('#readerSize').value=p.size; $('#readerLine').value=p.line;
+    const surface=host.surface,v=surface.read();
+    $('#readerSample').insertAdjacentHTML('beforebegin',`<label class="tideField">当前角色背景<select id="surfaceWall"><option value="">跟随原外观</option></select></label><button id="surfaceLoad">从酒馆图库选择</button><label class="tideField">背景图片不透明度<input id="surfaceOpacity" type="range" min="0" max="100" value="${v.opacity<0?100:v.opacity}"><output></output></label><label class="tideField">文字阴影<select id="surfaceShadow"><option value="theme">跟随原外观</option><option value="light">浅色光晕</option><option value="dark">深色阴影</option><option value="off">无阴影</option></select></label><label class="tideField">聊天宽度<select id="surfaceWidth"><option value="0">自适应／跟随主题</option><option value="75">75%</option><option value="90">90%</option><option value="100">全宽</option></select></label><button id="surfaceReset">恢复当前角色默认外观</button>`);
+    const wall=$('#surfaceWall'),load=$('#surfaceLoad'),op=$('#surfaceOpacity'),shadow=$('#surfaceShadow'),width=$('#surfaceWidth');
+    if(v.wall)wall.add(new Option(v.wall,v.wall));wall.value=v.wall;shadow.value=v.shadow;width.value=v.width;
+    load.onclick=async()=>{load.disabled=true;try{for(const name of new Set(await surface.images()))if(name!==v.wall)wall.add(new Option(name,name));load.hidden=true;wall.focus();}catch{load.textContent='图库读取失败，点此重试';load.disabled=false;}};
+    wall.onchange=()=>surface.save({wall:wall.value});width.onchange=()=>surface.save({width:Number(width.value)});
+    const opacityLabel=()=>op.nextElementSibling.textContent=op.value+'%';opacityLabel();op.oninput=opacityLabel;op.onchange=()=>surface.save({opacity:Number(op.value)});
+    shadow.onchange=()=>{surface.save({shadow:shadow.value});preview();};$('#surfaceReset').onclick=()=>{surface.reset();readerPanel()};
     function preview() {
         const sample=$('#readerSample'), vars=parent.document.documentElement.style;
         sample.style.fontFamily=$('#readerFace').value==='default' ? (vars.getPropertyValue('--tide-layer-font') || 'system-ui,sans-serif') : vars.getPropertyValue('--tide-reader-face');
         sample.style.fontSize=($('#sizeValue').textContent=$('#readerSize').value+'px');
+        sample.style.textShadow=shadow.value==='theme'?'':vars.getPropertyValue('--tide-text-shadow');
         sample.style.lineHeight=($('#lineValue').textContent=$('#readerLine').value);
     }
     for(const [id,key] of [['#readerFace','face'],['#readerSize','size'],['#readerLine','line']]) $(id).oninput=e=>{ style.save({[key]:e.target.value}); preview(); };

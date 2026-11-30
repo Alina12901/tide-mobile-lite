@@ -322,7 +322,7 @@ html[data-tide-layer-colors] #chat {--SmartThemeBodyColor:var(--tide-ink-body,#f
 @media(min-width:551px){html[data-tide-mobile][data-tide-reading] #chat .mes,html[data-tide-mobile][data-tide-reading] #form_sheld{max-width:min(100%,960px)}}
 
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-wall][data-tide-wall] #bg1 {
-    opacity:var(--tide-wall-opacity)!important;
+    opacity:1!important;
 }
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-custom-image][data-tide-custom-image] #bg1 {
     background: center/cover no-repeat var(--tide-chosen-wall)!important;
@@ -336,6 +336,12 @@ html:is([data-tide-reading],[data-tide-host-chat])[data-tide-width][data-tide-wi
 }
 
 /* Also covers the standalone usage tracker when it owns the native popup. */
+@font-face{font-family:TideSong;src:url('./tide-song.woff2') format('woff2');font-display:swap;}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-song] #chat .mes_text, html:is([data-tide-reading],[data-tide-host-chat])[data-tide-song] #chat .mes_text :is(p,span,q,em,strong,li,summary){font-family:TideSong,serif!important;}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set][data-tide-glass-set][data-tide-glass-set] #bg1{opacity:1!important;filter:none!important;}
+html[data-tide-reading][data-tide-glass-set][data-tide-portrait]:not([data-tide-custom-image]) #bg1{background-image:var(--tide-portrait)!important;}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set] #bg1::after{content:'';position:absolute;inset:0;background:rgba(12,10,19,var(--tide-glass-alpha));pointer-events:none;}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set] :is(#chat,#sheld){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:transparent!important;}
 .susage-popup .susage-popup-range {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);grid-template-areas:"label cost" "num num";gap:2px 8px;align-items:baseline;}
 .susage-popup-range > .susage-popup-range-label {grid-area:label;text-align:start;}
 .susage-popup-range > .susage-popup-num {grid-area:num;text-align:start;}

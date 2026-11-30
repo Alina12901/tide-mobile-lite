@@ -160,6 +160,7 @@ function reading(active, visitingDesk = false) {
             atBottom:chat.scrollHeight-chat.clientHeight-chat.scrollTop < 4 };
     }
     const prefs=tideStyle.read(), hostChat=enabled && prefs.overlay && prefs.hostChat;
+    root.toggleAttribute('data-tide-song',enabled && prefs.face==='song');
     root.toggleAttribute('data-tide-host-chat', hostChat);
     root.toggleAttribute('data-tide-reading', enabled && !hostChat);
     if(enabled)surface.apply();
@@ -254,7 +255,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.2.2</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.3.0</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;

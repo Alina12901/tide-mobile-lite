@@ -1,6 +1,6 @@
 import {compileTheme} from './theme-layers.js';
 const defaults = { overlay:false, font:false, colors:false, hostChat:false, face:'default', size:14, line:1.7 };
-const families = { system:'system-ui,sans-serif', song:'"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif' };
+const families = { system:'system-ui,sans-serif', song:'TideSong,serif' };
 const key='tide-appearance-v2';
 export function createAppearance(storage,hostPrefs) {
     const root=document.documentElement;

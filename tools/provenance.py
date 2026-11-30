@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = {'.js', '.css', '.html', '.json'}
-RUNTIME = TEXT | {'.webp'}
+RUNTIME = TEXT | {'.webp','.woff2'}
 
 
 def fingerprint(path):

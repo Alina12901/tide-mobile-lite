@@ -1,6 +1,6 @@
 // Names and small preferences only; background images stay in Tavern's library.
 export function createSurface(ctx, root) {
-    const base={wall:'',opacity:-1,shadow:'theme',width:0};
+    const base={wall:'',opacity:-1,shadow:'theme',clearColorShadow:true,width:0};
     let key, prefs;
     function read(){
         const c=ctx(), id=c.groupId!=null?'group:'+c.groupId:c.characters[c.characterId]?.avatar;
@@ -16,6 +16,8 @@ export function createSurface(ctx, root) {
         css.setProperty('--tide-glass-alpha',String(1-(p.transparency??50)/100));
         root.toggleAttribute('data-tide-width',p.width>0);css.setProperty('--tide-chat-width',p.width+'%');
         root.toggleAttribute('data-tide-shadow',p.shadow!=='theme');
+        root.toggleAttribute('data-tide-shadow-off',p.shadow==='off');
+        root.toggleAttribute('data-tide-color-clear',p.clearColorShadow);
         const ink=p.shadow==='light'?'white':'black';css.setProperty('--tide-text-shadow',p.shadow==='off'?'none':`0 0 2px ${ink},0 1px 4px ${ink}`);
     }
     function save(values){read();prefs={...prefs,...values};if(key)ctx().accountStorage.setItem(key,JSON.stringify(prefs));apply();}

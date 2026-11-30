@@ -347,3 +347,22 @@ html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set] :is(#cha
 .susage-popup-range > .susage-popup-num {grid-area:num;text-align:start;}
 .susage-popup-range > .susage-popup-cost {grid-area:cost;text-align:end;font-variant-numeric:tabular-nums;}
 .susage-popup .susage-popup-range > span {min-width:0;white-space:normal;overflow-wrap:anywhere;position:static;}
+
+/* Keep explicit rich-text colors readable without changing their ink. */
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-color-clear] #chat .mes_text :is([style*="color" i],font[color]),
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-color-clear] #chat .mes_text :is([style*="color" i],font[color]) * {
+    text-shadow:none!important;
+}
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-shadow-off] #chat :is(.mes_text,.mes_reasoning,.tide-saved-notes),
+html:is([data-tide-reading],[data-tide-host-chat])[data-tide-shadow-off] #chat :is(.mes_text,.mes_reasoning,.tide-saved-notes) :is(p,span,q,em,strong,b,i,a,font,summary) {
+    text-shadow:none!important;
+}
+/* Native extension headers paint a dark gradient independently of their color. */
+html[data-tide-tool] #top-settings-holder [data-tide-page] .inline-drawer-header.inline-drawer-toggle,
+html[data-tide-tool] #top-settings-holder [data-tide-page] .standoutHeader {
+    background:var(--tt-card)!important;color:var(--tt-ink)!important;
+    box-shadow:none!important;text-shadow:none!important;filter:none!important;
+    border:1px solid var(--tt-line)!important;border-radius:9px;
+}
+html[data-tide-tool] #top-settings-holder [data-tide-page] .inline-drawer-header :is(b,span,i),
+html[data-tide-tool] #tide-tool-head * {text-shadow:none!important;}

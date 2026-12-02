@@ -24,7 +24,7 @@ export function compileTheme(sheet) {
             if(base||text){if(st.fontFamily)emit('font',base?'#chat .mes .mes_text':s,[['font-family','--tide-layer-font']]);}
             if(/\.ch_name$/.test(s))emit('colors',s+' :where(.name_text)',[['color'],['color','--tide-name-ink']]);
             if(/\.name_text$/.test(s))emit('colors',s,[['color','--tide-name-ink']]);
-            if(text && !s.includes('::')){emit('colors',s,[['color'],['text-shadow'],['text-decoration-color'],['-webkit-text-fill-color'],['text-decoration-line']]);}
+            if(text && !s.includes('::')){emit('colors',s,[['color'],['text-decoration-color'],['-webkit-text-fill-color'],['text-decoration-line']]);}
             // Basic avatar only: no pseudo-elements, layout, badges or images.
             if(/\.avatar(?:\s*>?\s*img)?$/.test(s) && !/character_select|zoomed_avatar|#rm_/.test(s)){
                 const sel=s.includes('#chat')?s:s.replace(/\.avatar\b/ ,':is(#chat .avatar)');

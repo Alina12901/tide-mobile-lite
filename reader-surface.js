@@ -1,7 +1,7 @@
 import {createReadability} from './readability.js';
 // Names and small preferences only; background images stay in Tavern's library.
 export function createSurface(ctx, root) {
-    const base={wall:'',opacity:-1,shadow:'theme',clearColorShadow:true,autoContrast:true,width:0};
+    const base={wall:'',opacity:-1,shadow:'theme',clearColorShadow:false,autoContrast:false,width:0};
     let key, prefs, readability;
     function read(){
         const c=ctx(), id=c.groupId!=null?'group:'+c.groupId:c.characters[c.characterId]?.avatar;

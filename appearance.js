@@ -20,7 +20,7 @@ export function createAppearance(storage,hostPrefs) {
     // host preferences on exit (including theme changes made during this visit).
     const mode={bubblechat:['chat_display',1],documentstyle:['chat_display',2],waifuMode:['waifuMode',true],
         'big-avatars':['avatar_style',1],'square-avatars':['avatar_style',2],'rounded-avatars':['avatar_style',3],
-        hideChatAvatars:['hideChatAvatars_enabled',true],noShadows:['noShadows',true],'no-blur':['fast_ui_mode',true],
+        hideChatAvatars:['hideChatAvatars_enabled',true],'no-blur':['fast_ui_mode',true],
         'no-timestamps':['timestamps_enabled',false],'no-timer':['timer_enabled',false],'no-modelIcons':['timestamp_model_icon',false,true],
         'no-tokenCount':['message_token_count_enabled',false,true],'no-mesIDDisplay':['mesIDDisplay_enabled',false,true],
         expandMessageActions:['expand_message_actions',true],swipeAllMessages:['show_swipe_num_all_messages',true]};

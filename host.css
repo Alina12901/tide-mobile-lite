@@ -407,3 +407,29 @@ html[data-tide-mobile][data-tide-reading]:not([data-tide-night]) :is(#extensions
 html[data-tide-mobile][data-tide-reading]:not([data-tide-night]) :is(#extensionsMenu,#options .options-content) :is(.list-group-item,a,.extension_container>div):hover{background:#e9dce1!important;}
 html[data-tide-night] #tide-floor-dialog input[type=number]{background:#4c4250;color:#f7eef3;border-color:#8b7788;color-scheme:dark}
 html[data-tide-night] #tide-floor-dialog input::placeholder{color:#d2bdcb;opacity:1}
+
+/* Immersive reading moves only the shell and composer; the transcript remains live. */
+#tide-immersive-menu[hidden]{display:none!important}
+#tide-immersive-menu button{display:flex;align-items:center;width:100%}
+#tide-immersive-menu .tide-immersive-label{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;line-height:1.25}
+#tide-immersive-menu .tide-immersive-label small{margin-top:2px;color:inherit;font-size:10px;opacity:.68;white-space:normal;text-align:start}
+#tide-immersive-menu .tide-immersive-switch{position:relative;flex:none;width:38px;height:22px;margin-left:8px;border-radius:999px;background:#8f7f8970;box-shadow:inset 0 0 0 1px #fff2;transition:background .2s}
+#tide-immersive-menu .tide-immersive-switch::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#f9f4f6;box-shadow:0 1px 4px #241b2440;transition:transform .2s}
+#tide-immersive-menu.active .tide-immersive-switch{background:#9b728b}
+#tide-immersive-menu.active .tide-immersive-switch::after{transform:translateX(16px)}
+#tide-immersive-hints{position:fixed;inset:0;z-index:2895;pointer-events:none;display:none}
+#tide-immersive-hints i{position:absolute;left:50%;width:42px;height:4px;border-radius:999px;background:#b49daa9c;transform:translateX(-50%);box-shadow:0 1px 3px #2e202a22}
+#tide-immersive-hints i:first-child{top:max(7px,env(safe-area-inset-top))}
+#tide-immersive-hints i:last-child{bottom:max(7px,env(safe-area-inset-bottom))}
+#tide-immersive-toast{position:fixed;z-index:31100;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));max-width:86vw;padding:9px 13px;border:1px solid #fff2;border-radius:12px;color:#fff;background:#4e3d49e8;box-shadow:0 8px 24px #21171d38;text-align:center;font:12px/1.4 system-ui,sans-serif;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
+#tide-immersive-toast.show{opacity:1;transform:translate(-50%,0)}
+html[data-tide-immersive]:is([data-tide-reading],[data-tide-host-chat]) #tide-mobile-shell{transform:translateY(-115%);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.22,.72,.2,1),opacity .2s}
+html[data-tide-immersive]:is([data-tide-reading],[data-tide-host-chat]) #sheld{top:0!important;height:100dvh!important;max-height:100dvh!important;transition:top .32s cubic-bezier(.22,.72,.2,1),height .32s cubic-bezier(.22,.72,.2,1),max-height .32s cubic-bezier(.22,.72,.2,1)}
+html[data-tide-immersive]:is([data-tide-reading],[data-tide-host-chat]) #chat{max-height:none!important;padding-bottom:0!important}
+html[data-tide-immersive]:is([data-tide-reading],[data-tide-host-chat]) #form_sheld{position:absolute!important;left:0;right:0;bottom:0;z-index:50;transform:translateY(125%);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.22,.72,.2,1),opacity .2s}
+html[data-tide-immersive]:not([data-tide-immersive-controls]) #tide-immersive-hints{display:block}
+html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[data-tide-host-chat]) #tide-mobile-shell{transform:none;opacity:1;pointer-events:auto}
+html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[data-tide-host-chat]) #sheld{top:var(--tide-reading-head)!important;height:calc(100dvh - var(--tide-reading-head))!important;max-height:calc(100dvh - var(--tide-reading-head))!important}
+html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[data-tide-host-chat]) #chat{padding-bottom:var(--bottomFormBlockSize,80px)!important}
+html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[data-tide-host-chat]) #form_sheld{transform:none;opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#tide-immersive-menu .tide-immersive-switch,#tide-immersive-menu .tide-immersive-switch::after,#tide-immersive-toast,html[data-tide-immersive] #tide-mobile-shell,html[data-tide-immersive] #sheld,html[data-tide-immersive] #form_sheld{transition:none!important}}

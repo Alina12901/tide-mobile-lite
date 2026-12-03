@@ -2,6 +2,7 @@ import { mountSavedNotes, reasoningStatus } from './reading-notes.js';
 import { background_settings } from '/scripts/backgrounds.js';
 import {createSurface} from './reader-surface.js';
 import {mountFloors} from './floor-tools.js';
+import {mountImmersiveReading} from './immersive-reading.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
 const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-width:1280px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
@@ -12,6 +13,7 @@ const pref = () => ctx().accountStorage;
 const tideStyle = createAppearance(pref,power_user);
 const surface = createSurface(ctx,root);
 let floorTools;
+let immersiveReading;
 let connections;
 const getConnections=()=>connections ||= import('./saved-connections.js').then(m=>m.createConnections(ctx));
 const showLauncher = () => pref().getItem('tide-mobile-launcher') !== '0';
@@ -168,6 +170,7 @@ function reading(active, visitingDesk = false) {
     root.toggleAttribute('data-tide-host-chat', hostChat);
     root.toggleAttribute('data-tide-reading', enabled && !hostChat);
     floorTools?.sync();
+    immersiveReading?.sync();
     surface.apply();
     appearance();
     if(enabled)tideStyle.refresh();
@@ -293,7 +296,9 @@ function mountLaunchControls() {
     }
     const menu = document.getElementById('extensionsMenu');
     if(menu && !floorTools)floorTools=mountFloors(ctx,root);
+    if(menu && !immersiveReading)immersiveReading=mountImmersiveReading(ctx,root);
     floorTools?.sync();
+    immersiveReading?.sync();
     if (menu && !document.getElementById('tide-wand-launch')) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -310,7 +315,7 @@ function mountLaunchControls() {
 }
 const drawerIds={'世界书':'WI-SP-button','API 连接':'sys-settings-button','预设与提示词':'ai-config-button','高级格式':'advanced-formatting-button','用户人设':'persona-management-button','群聊':'rightNavHolder','原版角色管理':'rightNavHolder','扩展与正则':'extensions-settings-button','酒馆背景':'backgrounds-button','用户设置':'user-settings-button'};
 let opening=false;
-window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,
+window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,immersiveReading:()=>immersiveReading,
     atlasStore:()=>import('./atlas-store.js'),
     ready() {
         if (!mobile.matches || original()) return;

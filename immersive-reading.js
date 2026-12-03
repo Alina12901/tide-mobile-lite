@@ -8,23 +8,21 @@ export function mountImmersiveReading(ctx, root) {
     row.id = 'tide-immersive-menu';
     row.innerHTML = `<button type="button" class="list-group-item flex-container flexGap5" aria-pressed="false">
         <i class="fa-solid fa-book-open-reader extensionsMenuExtensionButton" aria-hidden="true"></i>
-        <span class="tide-immersive-label">沉浸阅读<small>隐藏顶部与输入栏，轻点正文中央唤回</small></span>
+        <span class="tide-immersive-label">沉浸阅读</span>
         <span class="tide-immersive-switch" aria-hidden="true"></span>
     </button>`;
     menu.append(row);
 
     const button = row.querySelector('button');
-    const hints = document.createElement('div');
-    hints.id = 'tide-immersive-hints';
-    hints.setAttribute('aria-hidden', 'true');
-    hints.innerHTML = '<i></i><i></i>';
     const toast = document.createElement('div');
     toast.id = 'tide-immersive-toast';
     toast.setAttribute('role', 'status');
-    document.body.append(hints, toast);
+    document.body.append(toast);
 
     let toastTimer;
     let press;
+    const storage = () => ctx().accountStorage;
+    const key = 'tide-immersive-reading';
     const active = () => root.matches('[data-tide-reading],[data-tide-host-chat]');
     const enabled = () => root.hasAttribute('data-tide-immersive');
     const controlsShown = () => root.hasAttribute('data-tide-immersive-controls');
@@ -51,7 +49,8 @@ export function mountImmersiveReading(ctx, root) {
     }
 
     function setEnabled(on, announce = true) {
-        const next = Boolean(on && active());
+        const next = Boolean(on);
+        storage().setItem(key, next ? '1' : '0');
         root.toggleAttribute('data-tide-immersive', next);
         root.removeAttribute('data-tide-immersive-controls');
         press = null;
@@ -89,7 +88,8 @@ export function mountImmersiveReading(ctx, root) {
     function sync() {
         const available = active();
         row.hidden = !available;
-        if (!available && enabled()) setEnabled(false, false);
+        root.toggleAttribute('data-tide-immersive', storage().getItem(key) === '1');
+        if (!available) root.removeAttribute('data-tide-immersive-controls');
         updateButton();
     }
 

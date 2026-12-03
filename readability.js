@@ -28,8 +28,8 @@ export function createReadability(chat, preferences, active) {
             if(a)result=[0,1,2].map(i=>(result[i]*result[3]+b[i]*b[3]*(1-result[3]))/a).concat(a);
             if(a>=.98)return result;
         }
-        // Transparent cards in the native Tide reader sit on its dark backdrop.
-        if(document.documentElement.hasAttribute('data-tide-reading'))return [35,29,40,1];
+        // Match the native reader's default day/night veil, not plugin panels.
+        if(document.documentElement.hasAttribute('data-tide-reading'))return document.documentElement.hasAttribute('data-tide-night')?[35,29,40,1]:[250,243,235,1];
         return null;
     }
     function restore(el) {

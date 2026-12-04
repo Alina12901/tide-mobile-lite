@@ -513,3 +513,19 @@ html[data-tide-paper] #tide-floor-dialog p,
 html[data-tide-paper] #tide-floor-dialog [data-close]{color:#746654}
 html[data-tide-paper] #tide-floor-dialog button{background:#898366;color:#fff8eb;border-radius:0}
 html[data-tide-paper] #tide-floor-dialog input{color:#2e2821;background:#fffaf0;border-color:#78644b47;border-radius:0}
+/* Paper palette for all native tool pages; preserve the native controls and icon fonts. */
+html[data-tide-paper][data-tide-tool]{--tt-ink:#2e2821;--tt-muted:#746654;--tt-line:#78644b47;--tt-card:#f7f0e3;--tt-field:#fffaf0;--tt-bg:#ede4d7 url('./paper-texture.webp') center/640px 640px;color-scheme:light}
+html[data-tide-paper] #tide-tool-curtain{background:#ede4d7 url('./paper-texture.webp') center/640px 640px}
+html[data-tide-paper][data-tide-tool] #tide-tool-head{background:#f1e7d9 url('./paper-texture.webp') center/640px 640px;color:#2e2821}
+html[data-tide-paper][data-tide-tool] #tide-tool-head b,
+html[data-tide-paper][data-tide-tool] [data-tide-page],
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(h3,h4,input,select,textarea),
+html[data-tide-paper][data-tide-tool] .tide-tool-intro b{font-family:TideSong,serif!important}
+html[data-tide-paper][data-tide-tool] .tide-tool-intro{color:#2e2821;background:transparent url('./paper-panel.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:24px;box-shadow:none}
+html[data-tide-paper][data-tide-tool] .tide-tool-intro small{color:#746654}
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(select,textarea,input.text_pole,.menu_button,.inline-drawer-toggle){color:var(--tt-ink);background-color:var(--tt-field);border-color:var(--tt-line);border-radius:4px;text-shadow:none;box-shadow:none}
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(input,textarea)::placeholder{color:#746654;opacity:1}
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(#main-API-selector-block,#kobold_horde,#kobold_api,#novel_api,#openai_api,#textgenerationwebui_api){background:var(--tt-card);border-color:var(--tt-line);border-radius:4px}
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(.standoutHeader,.inline-drawer-header){background:#f7f0e3!important;color:#2e2821!important;border-color:#78644b47!important;border-radius:4px!important}
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(input[type=checkbox],input[type=range]){accent-color:#898366}
+html[data-tide-paper][data-tide-tool] [data-tide-page] :is(.text_muted,.text-muted){color:#746654}

@@ -163,3 +163,11 @@ html[data-skin=paper] #app.reading .brand small{color:var(--sub);border-color:va
 @media(prefers-reduced-motion:reduce){
   html[data-skin=paper] .star-face{transition:none!important}
 }
+/* Reuse the licensed local print face; load only when Paper Tide is selected. */
+html[data-skin=paper]{--serif:TideSong,serif}
+html[data-skin=paper] body{font-family:TideSong,serif}
+html[data-skin=paper] :is(.amini,.amini.v1,.amini.v2){background:#898366;color:#fff8eb}
+html[data-skin=paper] :is(.avol,.afields input,.afields textarea,.aactions button){border-radius:4px;border-color:var(--line)}
+html[data-skin=paper] .aactions button,html[data-skin=paper] #pickSave{background:#898366;color:#fff8eb}
+html[data-skin=paper] :is(.cap,.tail,.meta,.meta i,.ledgerBox summary){color:var(--sub)}
+html[data-skin=paper] .archive-grid .turned,html[data-skin=paper] .billLink{background:#f1e7d9 url('./paper-panel.webp') center/100% 100% no-repeat;color:var(--ink)}

@@ -50,7 +50,7 @@ export function createAppearance(storage,hostPrefs) {
         root.toggleAttribute('data-tide-layer-bg',layers.includes('background'));
         for(const [k,setting] of Object.entries({body:'main_text_color',em:'italics_text_color',quote:'quote_text_color',underline:'underline_text_color'}))css('ink-'+k,layers.includes('colors')?hostPrefs[setting]:'');
         css('avatar-radius',p.overlay&&p.avatar?(['50%','2px','2px','8px'][hostPrefs.avatar_style]||'50%'):'');
-        css('reader-face',families[p.face] || '');css('reader-size',p.size+'px');css('reader-line',String(p.line));
+        css('reader-face',families[p.face] || (storage().getItem('tide-mobile-skin')==='paper' && !layers.includes('font') ? 'TideSong,serif' : ''));css('reader-size',p.size+'px');css('reader-line',String(p.line));
     }
     function refresh(force=false){sync(force)}
     function activate(active){

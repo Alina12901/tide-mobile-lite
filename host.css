@@ -430,3 +430,86 @@ html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[
 html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[data-tide-host-chat]) #chat{padding-bottom:var(--bottomFormBlockSize,80px)!important}
 html[data-tide-immersive][data-tide-immersive-controls]:is([data-tide-reading],[data-tide-host-chat]) #form_sheld{transform:none;opacity:1;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){#tide-immersive-menu .tide-immersive-switch,#tide-immersive-menu .tide-immersive-switch::after,#tide-immersive-toast,html[data-tide-immersive] #tide-mobile-shell,html[data-tide-immersive] #sheld,html[data-tide-immersive] #form_sheld{transition:none!important}}
+
+/* Paper Tide is a skin over the existing reader. It does not replace message,
+   album, folder, history, component, or input behavior. */
+html[data-tide-paper][data-tide-reading]{
+    --SmartThemeBodyColor:#2e2821!important;
+    --SmartThemeEmColor:#79634c!important;
+    --SmartThemeUnderlineColor:#5d4935!important;
+    --SmartThemeQuoteColor:#715435!important;
+    --SmartThemeBlurTintColor:#f1e7d9!important;
+    --SmartThemeChatTintColor:transparent!important;
+    --SmartThemeUserMesBlurTintColor:transparent!important;
+    --SmartThemeBotMesBlurTintColor:transparent!important;
+    --SmartThemeBorderColor:#78644b47!important;
+    --SmartThemeShadowColor:transparent!important;
+}
+html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]) #bg1{
+    background:#ede4d7 url('./paper-texture.webp') center/640px 640px!important;
+}
+html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]) #bg1::after{background:transparent!important}
+html[data-tide-paper][data-tide-reading] #sheld,
+html[data-tide-paper][data-tide-reading] #chat{
+    background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-tide-paper][data-tide-reading] #chat{
+    color:#2e2821!important;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))!important;
+}
+html[data-tide-paper][data-tide-reading] #chat>.mes{
+    color:#2e2821!important;background:transparent!important;border:0!important;border-bottom:1px solid #78644b2e!important;
+    border-radius:0!important;box-shadow:none!important;margin:0!important;padding-block:20px 25px!important;
+}
+html[data-tide-paper][data-tide-paper][data-tide-reading]:not([data-tide-layer-colors]) #chat .mes_block>.mes_text{
+    color:#2e2821!important;text-shadow:none!important;letter-spacing:.025em;
+}
+html[data-tide-paper][data-tide-paper][data-tide-reading]:not([data-tide-layer-colors]) #chat .mes[is_user=true] .mes_block>.mes_text{
+    box-sizing:border-box;padding:17px 22px!important;color:#383229!important;
+    background:transparent url('./paper-strip.webp') center/100% 100% no-repeat!important;
+    border:0!important;border-radius:0!important;filter:drop-shadow(0 4px 5px #57463119);
+}
+html[data-tide-paper][data-tide-reading] #chat .ch_name,
+html[data-tide-paper][data-tide-reading] #chat .ch_name .name_text{
+    color:#2e2821!important;text-shadow:none!important;
+}
+html[data-tide-paper][data-tide-reading] #chat .ch_name .timestamp{color:#746654!important;text-shadow:none!important}
+html[data-tide-paper][data-tide-reading] #chat .mesAvatarWrapper .avatar{
+    border:1px solid #78644b47!important;border-radius:50%!important;background:#e4d5c1!important;box-shadow:none!important;
+}
+html[data-tide-paper][data-tide-reading] #chat .mesAvatarWrapper .avatar img{border-radius:50%!important;filter:sepia(.12)}
+html[data-tide-paper][data-tide-reading] #chat .mes_text blockquote{
+    color:#715435;border-left:2px solid #898366;background:#89836612;padding:8px 14px;text-shadow:none;
+}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+    html[data-tide-paper][data-tide-paper][data-tide-reading]:not([data-tide-layer-colors]) #chat .mes_text :is(q,.yw-quote,.custom-yw-quote,.dialogue,[data-dialogue]){
+        color:transparent!important;-webkit-text-fill-color:transparent;background-image:linear-gradient(90deg,#a76523,#8a5948 34%,#6e704e 68%,#4d463d);background-clip:text;-webkit-background-clip:text;text-shadow:none!important;
+    }
+}
+html[data-tide-paper][data-tide-reading] #form_sheld{
+    background:#ede4d7 url('./paper-texture.webp') center/640px 640px!important;border-top:1px solid #78644b47;
+}
+html[data-tide-paper][data-tide-reading] #send_form{
+    color:#514838!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-tide-paper][data-tide-reading] #send_textarea{
+    min-height:48px;color:#2e2821!important;background:transparent url('./paper-strip.webp') center/100% 100% no-repeat!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;padding:11px 18px!important;text-shadow:none!important;
+}
+html[data-tide-paper][data-tide-reading] #send_textarea::placeholder{color:#746654!important;opacity:1}
+html[data-tide-paper][data-tide-reading] #send_form :is(.fa-solid,.fa-regular,.fa-fw,.menu_button){color:#665f49!important;text-shadow:none!important}
+html[data-tide-paper][data-tide-reading] #send_but{background:transparent!important;color:#66644e!important;box-shadow:none!important}
+html[data-tide-paper][data-tide-reading] #chat>.mes[mesid]::after{color:#79634c!important}
+html[data-tide-paper][data-tide-reading] :is(#extensionsMenu,#options .options-content){
+    --SmartThemeBodyColor:#2e2821;--SmartThemeBorderColor:#78644b47;
+    color:#2e2821!important;background:#f1e7d9 url('./paper-texture.webp') center/640px 640px!important;
+    border:1px solid #78644b47!important;box-shadow:0 8px 24px #49371f2b!important;text-shadow:none!important;
+}
+html[data-tide-paper][data-tide-reading] :is(#extensionsMenu,#options .options-content) :is(.list-group-item,a,.extension_container>div){color:#2e2821!important;text-shadow:none!important;opacity:1}
+html[data-tide-paper][data-tide-reading] :is(#extensionsMenu,#options .options-content) :is(.list-group-item,a,.extension_container>div):hover{background:#8983661f!important}
+html[data-tide-paper] #tide-floor-dialog{
+    color:#2e2821;background:#f1e7d9 url('./paper-texture.webp') center/640px 640px;border-color:#78644b47;border-radius:0;
+}
+html[data-tide-paper] #tide-floor-dialog p,
+html[data-tide-paper] #tide-floor-dialog [data-close]{color:#746654}
+html[data-tide-paper] #tide-floor-dialog button{background:#898366;color:#fff8eb;border-radius:0}
+html[data-tide-paper] #tide-floor-dialog input{color:#2e2821;background:#fffaf0;border-color:#78644b47;border-radius:0}

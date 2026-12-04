@@ -197,10 +197,12 @@ function syncPortrait(){
 }
 function appearance(){
     const active = mobile.matches && !original() && !root.hasAttribute('data-tide-host-chat');
+    const paper = pref().getItem('tide-mobile-skin') === 'paper';
     root.toggleAttribute('data-tide-mobile', active);
+    root.toggleAttribute('data-tide-paper', active && paper);
     tideStyle.activate(active);
     if(active) root.style.setProperty('--tide-user-wall', window.starTideMobile?.globalBackground() || 'none');
-    const dark = pref().getItem('tide-mobile-night') === '1';
+    const dark = !paper && pref().getItem('tide-mobile-night') === '1';
     root.toggleAttribute('data-tide-night', active && dark);
     dock.hidden = !mobile.matches || !frame.hidden || !showLauncher();
     return dark;
@@ -263,7 +265,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.5.4</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.6.0</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;

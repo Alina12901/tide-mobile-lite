@@ -1,12 +1,12 @@
 const host=parent.starTideMobile;
 const ctx=host.ctx;
 let page='home',layer='',lastFocus,recents=[],recentError=false,requestId=0;
-const tools={'设定与连接':[['世界书','book'],['API 连接','api'],['预设与提示词','pen'],['高级格式','settings']], '角色与会话':[['角色相册','album'],['原版角色管理','person'],['用户人设','person'],['群聊','chat'],['聊天记录','history']], '工作台':[['Token 用量','box'],['扩展与正则','box'],['主题与背景','palette'],['用户设置','box']]};
+const tools={'设定与连接':[['世界书','book'],['API 连接','api'],['预设与提示词','pen'],['高级格式','settings']], '角色与会话':[['角色相册','album'],['聊天记录','history'],['原版角色管理','person'],['用户人设','person'],['群聊','chat']], '工作台':[['Token 用量','box'],['扩展与正则','box'],['主题与背景','palette'],['用户设置','box']]};
 function menuItem(k,name,to=name){return `<button class="tool" data-go="${safe(to)}">${I(k)}<span>${safe(name)}</span><i class="tail">›</i></button>`}
 function closePanel(){if(!layer)return;dismissDeleteNotice();$('#shade').hidden=true;layer='';[...$('#app').children].forEach(node=>node.inert=false);if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true})}
 function fail(err){pop('sheet','暂时无法打开','潮汐来信',`<p class="hint">${safe(err.message||'请稍后重试')}</p>`)}
-function appearance(){const night=host.appearance();document.documentElement.dataset.mode=night?'night':'day';const btn=$('#lightSwitch');btn.innerHTML=I(night?'sun':'moon');btn.ariaLabel=night?'切换日间模式':'切换夜间模式';btn.setAttribute('aria-pressed',String(night));$('#app').style.removeProperty('--wall');$('#app').classList.remove('wall');
-    const hero = host.heroGlobal?.() && host.globalBackground?.();
+function appearance(){const skin=ctx().accountStorage.getItem('tide-mobile-skin')==='paper'?'paper':'native';document.documentElement.dataset.skin=skin;const night=host.appearance();document.documentElement.dataset.mode=night?'night':'day';const btn=$('#lightSwitch');btn.hidden=skin==='paper';btn.innerHTML=I(night?'sun':'moon');btn.ariaLabel=night?'切换日间模式':'切换夜间模式';btn.setAttribute('aria-pressed',String(night));$('#app').style.removeProperty('--wall');$('#app').classList.remove('wall');
+    const hero = skin==='paper' ? null : host.heroGlobal?.() && host.globalBackground?.();
     $('#app').style.setProperty('--hero-wall', hero || 'none');
     $('#app').classList.toggle('globalHero', Boolean(hero));}
 function noteOf(a){const c=ctx();const group=a.group?c.groups.find(g=>String(g.id)===String(a.group)):null;const ch=c.characters.find(x=>x?.avatar===(group?.members?.[0]??a.avatar));if(!(ch||group))return null;return {avatar:ch?.avatar||'',group:group?.id,file:a.file_id||a.file_name?.replace(/\.jsonl$/,''),name:group?.name||ch.name,count:a.chat_items}}
@@ -15,6 +15,7 @@ function lead(){const c=ctx(),active=c.chatId&&noteOf({avatar:c.characters[c.cha
 function recentList(){return recents.length?recents.map((r,i)=>`<button class="listing" data-recent="${i}">${image(r.avatar).replace('<img','<img class="thumb"')}<span class="rinfo"><b>${safe(r.name)}</b><small>${safe(r.file||'')}</small></span><span>›</span></button>`).join(''):`<p class="blank">${recentError?'最近会话读取失败':'暂无最近会话'}</p>`}
 function resumeContent(){const r=lead();return `${r?.avatar ? `<img src="/characters/${safe(encodeURIComponent(r.avatar))}" alt="" decoding="async">` : ''}<small class="en">${r?`继续上次聊天　 /　 第 ${r.count??0} 章`:'开启一段聊天'}</small><h2>${safe(r?.name||'选择角色')}</h2><span class="next">${I('next')}</span>`}
 function homeDraw(){
+    const paper = document.documentElement.dataset.skin === 'paper';
     if ($('#home .hero')) {
         drawVersionNotice();
         $('#home [data-resume]').innerHTML = resumeContent();
@@ -22,7 +23,8 @@ function homeDraw(){
         $('#home .ledgerTile').outerHTML = ledgerTile();
         return;
     }
-    $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],['box','酒馆目录','其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2><button data-go="聊天记录" class="hint">全部 ›</button></div><div class="glass recentShort">${recentList()}</div></div>`;drawVersionNotice()}
+    const historyAccess = paper ? '<small>全部记录在酒馆目录</small>' : '<button data-go="聊天记录" class="hint">全部 ›</button>';
+    $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],['box','酒馆目录','其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2>${historyAccess}</div><div class="glass recentShort">${recentList()}</div></div>`;drawVersionNotice()}
 let available = [], filtered = [], shown = 0, sentinel, flip, generation = 0;
 let folderShelf;
 const BATCH = 12;
@@ -183,7 +185,12 @@ function drawer(){pop('drawer','酒馆目录','INDEX　 /　 XINGCHUI',Object.en
 let versionState = '';
 function themePanel() {
     const global = host.heroGlobal?.();
-    pop('sheet','主题与背景','APPEARANCE', menuItem('palette','美化叠加设置','layers') + '<h3>首页题图</h3>' +
+    const skin = ctx().accountStorage.getItem('tide-mobile-skin') === 'paper' ? 'paper' : 'native';
+    pop('sheet','主题与背景','APPEARANCE', '<h3>潮汐界面</h3>' +
+        menuItem('home', (skin === 'native' ? '✓ ' : '') + '潮汐原生','skin-native') +
+        menuItem('book', (skin === 'paper' ? '✓ ' : '') + '纸间潮汐','skin-paper') +
+        '<p class="hint">只更换潮汐外观；角色翻卡、文件夹、聊天记录和阅读工具仍使用原功能。</p>' +
+        menuItem('palette','美化叠加设置','layers') + '<h3>首页题图</h3>' +
         menuItem('moon', (global ? '' : '✓ ') + '潮汐月景','hero-default') +
         menuItem('palette', (global ? '✓ ' : '') + '跟随全局背景','hero-global') +
         (global && !host.globalBackground?.() ? '<p class="hint">当前全局背景为空。点「选择酒馆背景」选一张图。</p>' : '') +
@@ -214,7 +221,7 @@ async function openHistory(){
         if($('#home .recentShort')){ $('#home .recentShort').innerHTML=recentList(); $('#home [data-resume]').innerHTML=resumeContent(); }
     }});
 }
-function route(n){if(n==='layers')return layerPanel();if(n==='reader')return readerPanel();if(n==='version-details')return themePanel();if(n==='later'){ctx().accountStorage.setItem('tide-snooze',updateIdentity());return drawVersionNotice()} if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return openHistory();if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
+function route(n){if(n==='layers')return layerPanel();if(n==='reader')return readerPanel();if(n==='version-details')return themePanel();if(n==='later'){ctx().accountStorage.setItem('tide-snooze',updateIdentity());return drawVersionNotice()} if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return openHistory();if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='skin-native'||n==='skin-paper'){ctx().accountStorage.setItem('tide-mobile-skin',n==='skin-paper'?'paper':'native');appearance();$('#home').replaceChildren();homeDraw();return themePanel()}if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
 window.showTideHome=async()=>{appearance();go('home');const seq=++requestId;try{const res=await fetch('/api/chats/recent',{method:'POST',headers:ctx().getRequestHeaders(),body:JSON.stringify({max:16,pinned:[]})});if(!res.ok)throw Error();const data=await res.json();if(seq!==requestId)return;recents=data.map(noteOf).filter(Boolean);recentError=false}catch{if(seq!==requestId)return;recentError=true}if(page==='home'){
     $('#home [data-resume]').innerHTML=resumeContent();
     $('#home .recentShort').innerHTML=recentList();

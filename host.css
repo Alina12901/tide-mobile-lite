@@ -529,3 +529,15 @@ html[data-tide-paper][data-tide-tool] [data-tide-page] :is(#main-API-selector-bl
 html[data-tide-paper][data-tide-tool] [data-tide-page] :is(.standoutHeader,.inline-drawer-header){background:#f7f0e3!important;color:#2e2821!important;border-color:#78644b47!important;border-radius:4px!important}
 html[data-tide-paper][data-tide-tool] [data-tide-page] :is(input[type=checkbox],input[type=range]){accent-color:#898366}
 html[data-tide-paper][data-tide-tool] [data-tide-page] :is(.text_muted,.text-muted){color:#746654}
+
+/* Explicit user colors: ordinary quote nodes only; no component traversal. */
+html[data-tide-reading][data-tide-dialogue-custom][data-tide-dialogue-custom][data-tide-dialogue-custom] #chat .mes_block > .mes_text > :is(q,.yw-quote,.custom-yw-quote),
+html[data-tide-reading][data-tide-dialogue-custom][data-tide-dialogue-custom][data-tide-dialogue-custom] #chat .mes_block > .mes_text > p > :is(q,.yw-quote,.custom-yw-quote){
+    color:var(--tide-dialogue-0)!important;
+    background-image:linear-gradient(90deg,var(--tide-dialogue-0),var(--tide-dialogue-1) 50%,var(--tide-dialogue-2))!important;
+    background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important;
+}
+html[data-tide-reading][data-tide-dialogue-custom][data-tide-dialogue-custom][data-tide-dialogue-custom][data-tide-dialogue-solid] #chat .mes_block > .mes_text > :is(q,.yw-quote,.custom-yw-quote),
+html[data-tide-reading][data-tide-dialogue-custom][data-tide-dialogue-custom][data-tide-dialogue-custom][data-tide-dialogue-solid] #chat .mes_block > .mes_text > p > :is(q,.yw-quote,.custom-yw-quote){
+    background:none!important;-webkit-text-fill-color:var(--tide-dialogue-0)!important;
+}

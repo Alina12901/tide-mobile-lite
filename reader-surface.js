@@ -1,7 +1,7 @@
 import {createReadability} from './readability.js';
 // Names and small preferences only; background images stay in Tavern's library.
 export function createSurface(ctx, root) {
-    const base={wall:'',opacity:-1,shadow:'theme',clearColorShadow:false,autoContrast:false,width:0};
+    const base={wall:'',opacity:-1,shadow:'theme',clearColorShadow:false,autoContrast:false,width:0,dialogueMode:'theme',dialogueColors:['#a76523','#6e704e','#4d463d']};
     let key, prefs, readability;
     function read(){
         const c=ctx(), id=c.groupId!=null?'group:'+c.groupId:c.characters[c.characterId]?.avatar;
@@ -10,6 +10,11 @@ export function createSurface(ctx, root) {
         return {...prefs};
     }
     function apply(){const p=read(),css=root.style;
+        const custom=['solid','gradient'].includes(p.dialogueMode);
+        root.toggleAttribute('data-tide-dialogue-custom',custom);
+        root.toggleAttribute('data-tide-dialogue-solid',custom&&p.dialogueMode==='solid');
+        const colors=Array.isArray(p.dialogueColors)?p.dialogueColors:base.dialogueColors;
+        base.dialogueColors.forEach((fallback,i)=>css.setProperty('--tide-dialogue-'+i,/^#[0-9a-f]{6}$/i.test(colors[i])?colors[i]:fallback));
         root.toggleAttribute('data-tide-wall',!!p.wall||p.opacity>=0);
         root.toggleAttribute('data-tide-custom-image',!!p.wall);
         if(p.wall)css.setProperty('--tide-chosen-wall',`url("/backgrounds/${encodeURIComponent(p.wall)}")`);else css.removeProperty('--tide-chosen-wall');

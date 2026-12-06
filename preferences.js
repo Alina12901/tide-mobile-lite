@@ -50,7 +50,17 @@ function readerPanel() {
     upload.onclick=()=>file.click();file.onchange=async()=>{const photo=file.files[0];if(!photo)return;upload.disabled=true;status.textContent='上传中…';try{const name=await surface.upload(photo);if(grid.isConnected){surface.save({wall:name});status.textContent='已应用：'+photo.name;grid.replaceChildren()}}catch{status.textContent='上传失败，请检查连接，或选择 JPG、PNG、WebP 图片重试。'}finally{upload.disabled=false;file.value=''}};
     op.parentElement.firstChild.textContent='遮罩透明度';op.value=v.transparency>=0?v.transparency:(!host.appearance()&&!(p.overlay&&p.hostChat)?22:50);
     wall.onchange=()=>surface.save({wall:wall.value});width.onchange=()=>surface.save({width:Number(width.value)});
-    const opacityLabel=()=>op.nextElementSibling.textContent=op.value+'%';opacityLabel();op.oninput=opacityLabel;op.onchange=()=>surface.save({transparency:Number(op.value)});
+    op.closest('label').insertAdjacentHTML('afterend','<label class="tideField">背景模糊度<input id="surfaceBlur" type="range" min="0" max="12" step="1"><output></output></label><small>遮罩透明度控制明暗；背景模糊度为 0 时完全清晰，只调整背景。</small>');
+    const blur=$('#surfaceBlur'),bg=parent.document.getElementById('bg1');
+    const inheritedBlur=bg?Number(parent.getComputedStyle(bg).filter.match(/blur\(([\d.]+)px\)/)?.[1]||0):0;
+    blur.value=v.blur>=0?v.blur:inheritedBlur;
+    const opacityLabel=()=>op.nextElementSibling.textContent=op.value+'%';
+    const blurLabel=()=>blur.nextElementSibling.textContent=blur.value==='0'?'0 · 清晰':blur.value+' px';
+    opacityLabel();blurLabel();
+    op.oninput=()=>{opacityLabel();surface.previewBackground({transparency:Number(op.value)});};
+    blur.oninput=()=>{blurLabel();surface.previewBackground({blur:Number(blur.value)});};
+    op.onchange=()=>surface.save({transparency:Number(op.value)});
+    blur.onchange=()=>surface.save({blur:Number(blur.value)});
     shadow.onchange=()=>{surface.save({shadow:shadow.value});preview();};$('#surfaceReset').onclick=()=>{surface.reset();readerPanel()};
     function preview() {
         const sample=$('#readerSample'), vars=parent.document.documentElement.style;

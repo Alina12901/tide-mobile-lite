@@ -284,9 +284,9 @@ function drawer() {
     add.innerHTML = I('plus');
     add.onclick = pluginShortcutPicker;
     for (const button of $('#panel').querySelectorAll('[data-plugin-shortcut]')) {
-        button.onclick = () => {
+        button.onclick = async () => {
             try {
-                host.openPluginShortcut(button.dataset.pluginShortcut);
+                await host.openPluginShortcut(button.dataset.pluginShortcut);
                 $('#pluginShortcutStatus')?.remove();
             } catch (error) {
                 let status = $('#pluginShortcutStatus');
@@ -309,7 +309,7 @@ function pluginShortcutPicker() {
     const choices = [...entries.values()].map(({key, label}) =>
         `<label class="tideChoice pluginShortcutChoice"><input type="checkbox" value="${safe(key)}" ${saved.has(key) ? 'checked' : ''}><span>${safe(label)}${candidates.has(key) ? '' : '<small>当前不可用</small>'}</span></label>`).join('');
     pop('drawer','添加扩展入口','', `<form id="pluginShortcutPicker">
-        ${choices || '<p class="hint">当前没有可添加的酒馆顶栏扩展按钮。</p>'}
+        ${choices || '<p class="hint">当前没有可添加的扩展设置或顶栏入口。</p>'}
         <div class="tideControls"><button type="button" id="pluginShortcutBack">返回目录</button>${choices ? '<button type="submit">保存</button>' : ''}</div>
     </form>`);
     $('#pluginShortcutBack').onclick = drawer;

@@ -2,7 +2,7 @@
 // pickers and dialogs continue to use the same document and the same state.
 let session=null;
 export function closeTool(){session?.close()}
-export async function openTool({id,label,scope,book,characterAvatar,back}){
+export async function openTool({id,label,scope,book,characterAvatar,extensionSettings,back}){
     if(session)return;
     const drawer=document.getElementById(id),panel=drawer?.querySelector(':scope > .drawer-content'),toggle=drawer?.querySelector(':scope > .drawer-toggle');
     if(!toggle||!panel)throw Error('这个版本的酒馆没有提供此面板。');
@@ -42,6 +42,17 @@ export async function openTool({id,label,scope,book,characterAvatar,back}){
     const observer=new MutationObserver(()=>{if(panel.classList.contains('openDrawer'))opened=true;else if(opened)close()});observer.observe(panel,{attributes:true,attributeFilter:['class']});
     session={close};ret.onclick=close;window.addEventListener('keydown',esc,true);root.dataset.tideTool='';drawer.dataset.tideTarget='';panel.dataset.tidePage='';document.body.append(head);
     try{if(!wasOpen){const {doNavbarIconClick}=await import('/script.js');if(!live)return;await doNavbarIconClick.call(toggle);if(!live){if(panel.classList.contains('openDrawer'))toggle.click();return}}opened=true;
+        if (extensionSettings) {
+            const {heading, content} = extensionSettings;
+            if (!panel.contains(heading) || !panel.contains(content)) throw Error('这个扩展的设置面板已不可用。');
+            const animation = window.jQuery?.(content);
+            animation?.finish();
+            if (getComputedStyle(content).display === 'none') {
+                heading.click();
+                animation?.finish();
+            }
+            panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+        }
         if (characterAvatar !== undefined) {
             const ctx = SillyTavern.getContext();
             const {isGenerating, select_selected_character, setCharacterId} = await import('/script.js');

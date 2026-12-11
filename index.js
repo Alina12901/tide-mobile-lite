@@ -254,6 +254,9 @@ function openPluginShortcut(key) {
     const shortcut = findPluginShortcuts().get(key);
     if (!shortcut) throw Error('这个扩展入口当前不可用。');
     if (frame.hidden || pluginReturn || toolCurtain) return;
+    if (shortcut.heading) {
+        return window.starTideMobile.drawer('扩展与正则', {extensionSettings: shortcut});
+    }
     const {button, drawer} = shortcut;
     const panel = drawer?.querySelector(':scope > .drawer-content');
     const wasOpen = panel?.classList.contains('openDrawer');
@@ -310,10 +313,8 @@ function displayUpdate(view) {
     action.disabled = view.phase === 'installing';
     section.querySelector('[data-version]').textContent = view.message;
     const badge = section.querySelector('[data-update-badge]');
-    badge.textContent = view.phase === 'ready' ? '待刷新启用'
-        : view.available ? (view.version ? `有新版 ${view.version}` : '有更新')
-        : view.confirmed ? '已是最新版' : '暂未发现新版';
-    badge.hidden = false;
+    badge.hidden = !view.available;
+    badge.textContent = view.available ? (view.phase === 'ready' ? '待刷新启用' : '有更新') : '';
 }
 async function updateAction() {
     if (updateView?.phase === 'ready') return window.location.reload();
@@ -335,14 +336,13 @@ function mountLaunchControls() {
         section.id = 'tide-launch-settings';
         section.innerHTML = `<div class="inline-drawer">
             <div class="inline-drawer-toggle inline-drawer-header">
-                <strong>潮汐来信</strong>
-                <small data-update-badge role="status" hidden></small>
+                <strong>潮汐来信 <small data-update-badge role="status" hidden style="background:#c73939;color:#fff;padding:.12em .48em;border-radius:.35em;font-weight:600;margin-inline-start:.3em;white-space:nowrap"></small></strong>
                 <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
             </div>
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.6.5</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.6.6</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -424,7 +424,7 @@ window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => r
         try {
             toolModule = await import('./tool-page.js');
             if (!curtain.isConnected) return;
-            await toolModule.openTool({id, label, book:options.book, scope:options.scope, characterAvatar:options.characterAvatar, back:()=>{
+            await toolModule.openTool({id, label, book:options.book, scope:options.scope, characterAvatar:options.characterAvatar, extensionSettings:options.extensionSettings, back:()=>{
                 curtain.removeAttribute('data-ready');
                 try {
                     frame.contentWindow?.refreshTideTheme?.();

@@ -119,7 +119,7 @@ function readerPanel() {
     };
     const paper = document.documentElement.dataset.skin === 'paper';
     const usesHostChat = p.overlay && p.hostChat;
-    const themeTransparency = usesHostChat || host.appearance() ? 50 : paper && !v.wall ? 100 : 22;
+    const themeTransparency = usesHostChat || host.appearance() ? 50 : paper ? 48 : 22;
     op.value=v.transparency>=0?v.transparency:themeTransparency;
     width.onchange=()=>surface.save({width:Number(width.value)});
     op.closest('label').insertAdjacentHTML('afterend','<label class="tideField">背景模糊度<input id="surfaceBlur" type="range" min="0" max="12" step="1"><output></output></label><small>遮罩透明度控制明暗；背景模糊度为 0 时完全清晰，只调整背景。</small>');
@@ -130,7 +130,7 @@ function readerPanel() {
     blur.value=v.blur>=0?v.blur:inheritedBlur;
     const opacityLabel=()=>op.nextElementSibling.textContent=op.value+'%';
     const blurLabel=()=>blur.nextElementSibling.textContent=blur.value==='0'?'0 · 清晰':blur.value+' px';
-    if (v.transparency < 0) op.nextElementSibling.textContent='跟随主题'; else opacityLabel();
+    if (v.transparency < 0) op.nextElementSibling.textContent=paper && !usesHostChat ? `${themeTransparency}% · 跟随主题` : '跟随主题'; else opacityLabel();
     if (v.blur < 0) blur.nextElementSibling.textContent='跟随主题'; else blurLabel();
     op.oninput=()=>{opacityLabel();surface.previewBackground({transparency:Number(op.value)});};
     blur.oninput=()=>{blurLabel();surface.previewBackground({blur:Number(blur.value)});};

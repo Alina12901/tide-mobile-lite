@@ -453,7 +453,7 @@ html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]) #bg1{
     background:#f3eadc url('./paper-botanical.webp') center/cover no-repeat!important;
 }
 html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]):not([data-tide-blur-set]) #bg1{filter:none!important;}
-html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]):not([data-tide-glass-set]) #bg1::after{background:transparent!important}
+html[data-tide-paper][data-tide-reading]:not([data-tide-glass-set]) #bg1::after{background:rgba(250,243,235,.52)}
 html[data-tide-paper][data-tide-reading] #sheld,
 html[data-tide-paper][data-tide-reading] #chat{
     background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;

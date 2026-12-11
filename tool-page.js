@@ -8,10 +8,13 @@ function closeNativeDrawer(panel) {
     icon?.classList.replace('openIcon', 'closedIcon');
 }
 export function closeTool(){session?.close()}
-export async function openTool({id,label,scope,book,characterAvatar,extensionSettings,back}){
+export async function openTool({id,label,scope,book,characterAvatar,extensionSettings,back,returnTo}){
     if(session)return;
     const drawer=document.getElementById(id),panel=drawer?.querySelector(':scope > .drawer-content'),toggle=drawer?.querySelector(':scope > .drawer-toggle');
-    if(!toggle||!panel)throw Error('这个版本的酒馆没有提供此面板。');
+    if(!toggle||!panel){
+        back?.();
+        throw Error('这个版本的酒馆没有提供此面板。');
+    }
     const root=document.documentElement, head=document.createElement('header');
     head.id='tide-tool-head';head.innerHTML='<button type="button" class="tide-back" aria-label="返回上一页"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><div><small></small><b></b></div>';
     head.querySelector('small').textContent=scope||'人间清欢　/　WORKSPACE';head.querySelector('b').textContent=label;
@@ -42,13 +45,73 @@ export async function openTool({id,label,scope,book,characterAvatar,extensionSet
         // Toggle through the host so its private open flag is reset as well.
         if(formats.getClientRects().length)panel.querySelector('#export_button')?.click();
     }
-    let live=true,opened=false;
-    function close(){if(!live)return;live=false;session=null;observer.disconnect();releaseFormats();intro.remove();panel.removeEventListener('change',refreshSummary);window.removeEventListener('keydown',esc,true);if(!wasOpen && panel.classList.contains('openDrawer'))closeNativeDrawer(panel);panel.scrollTop=scroll;delete panel.dataset.tidePage;delete drawer.dataset.tideTarget;delete root.dataset.tideTool;head.remove();back?.();if(prev?.isConnected)prev.focus?.({preventScroll:true})}
-    function esc(e){if(e.key!=='Escape'||document.querySelector('dialog[open], .select2-container--open, #shadow_popup:not([style*="display: none"])')?.getClientRects().length)return;e.stopImmediatePropagation();e.preventDefault();close()}
+    let live=true,opened=false,openingBook=false;
+    let personaSettings;
+    const loreButton = id === 'persona-management-button' ? panel.querySelector('#persona_lore_button') : null;
+    function close(notify = true) {
+        if (!live) return;
+        live = false;
+        session = null;
+        observer.disconnect();
+        releaseFormats();
+        intro.remove();
+        panel.removeEventListener('change',refreshSummary);
+        loreButton?.removeEventListener('click',openPersonaBook,true);
+        window.removeEventListener('keydown',esc,true);
+        if (!wasOpen && panel.classList.contains('openDrawer')) closeNativeDrawer(panel);
+        panel.scrollTop = scroll;
+        delete panel.dataset.tidePage;
+        delete drawer.dataset.tideTarget;
+        delete root.dataset.tideTool;
+        head.remove();
+        if (notify) {
+            back?.();
+            if (prev?.isConnected) prev.focus?.({preventScroll:true});
+        }
+    }
+    function goBack() {
+        if (!returnTo) return close();
+        close(false);
+        returnTo().catch(reportToolError);
+    }
+    function reportToolError(error) {
+        window.toastr?.error(error.message);
+    }
+    async function openPersonaBook(event) {
+        const selected = personaSettings?.persona_description_lorebook;
+        if (!selected || !loreButton.classList.contains('world_set') || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (openingBook) return;
+        openingBook = true;
+        try {
+            const {world_names} = await import('/scripts/world-info.js');
+            if (!live || personaSettings.persona_description_lorebook !== selected) return;
+            if (!world_names?.includes(selected)) throw Error('这本书已不在酒馆书架上。');
+            const returnToPersona = async () => {
+                await openTool({id,label,scope,back});
+                if (loreButton.isConnected) loreButton.focus({preventScroll:true});
+            };
+            close(false);
+            await openTool({
+                id:'WI-SP-button', label:'世界书', scope, book:selected,
+                back, returnTo:returnToPersona,
+            });
+        } catch (error) {
+            reportToolError(error);
+        } finally {
+            openingBook = false;
+        }
+    }
+    function esc(e){if(e.key!=='Escape'||document.querySelector('dialog[open], .select2-container--open, #shadow_popup:not([style*="display: none"])')?.getClientRects().length)return;e.stopImmediatePropagation();e.preventDefault();goBack()}
     const observer=new MutationObserver(()=>{if(panel.classList.contains('openDrawer'))opened=true;else if(opened)close()});observer.observe(panel,{attributes:true,attributeFilter:['class']});
-    session={close};ret.onclick=close;window.addEventListener('keydown',esc,true);root.dataset.tideTool='';drawer.dataset.tideTarget='';panel.dataset.tidePage='';document.body.append(head);
+    session={close};ret.onclick=goBack;window.addEventListener('keydown',esc,true);root.dataset.tideTool='';drawer.dataset.tideTarget='';panel.dataset.tidePage='';document.body.append(head);
     try {
         const {doNavbarIconClick} = await import('/script.js');
+        if (loreButton) {
+            ({power_user:personaSettings} = await import('/scripts/power-user.js'));
+            if (live) loreButton.addEventListener('click',openPersonaBook,true);
+        }
         if (!live) return;
         if (!panel.classList.contains('openDrawer')) {
             // The host normally waits for other drawers to animate out before

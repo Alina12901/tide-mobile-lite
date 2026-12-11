@@ -291,12 +291,14 @@ async function onMessageReceived(messageId, type) {
     renderAll();
 }
 
-function bindEvents() {
+function bindEvents(isActive) {
     const ctx = api();
     ctx.eventSource.on(ctx.eventTypes.CHAT_COMPLETION_PROMPT_READY, data => {
+        if (!isActive()) return;
         onPromptReady(data).catch(e => console.warn('[用量记账] 统计输入失败', e));
     });
     ctx.eventSource.on(ctx.eventTypes.MESSAGE_RECEIVED, (messageId, type) => {
+        if (!isActive()) return;
         onMessageReceived(messageId, type).catch(e => console.warn('[用量记账] 统计输出失败', e));
     });
 }
@@ -464,7 +466,7 @@ function refreshCosts() {
 
 /* -------------------------------------------------------------- 魔法棒菜单 */
 
-function ensureMenu() {
+function ensureMenu(syncVisibility) {
     const tryAdd = () => {
         if ($('#susage_menu').length) return true;
         if (!$('#extensionsMenu').length) return false;
@@ -475,6 +477,7 @@ function ensureMenu() {
                 <span id="susage_menu_cost" class="susage-menu-cost"></span>
             </div>`);
         $('#susage_menu').on('click', openSummary);
+        syncVisibility();
         return true;
     };
 
@@ -538,7 +541,7 @@ function openSummary() {
 
 /* ------------------------------------------------------------------ 启动 */
 
-export function mountUsageTracker() {
+export function mountUsageTracker(initiallyActive = true) {
     store();
     if ($('#susage_container').length) return;
 
@@ -547,6 +550,20 @@ export function mountUsageTracker() {
     css.href = new URL('./usage-tracker.css', import.meta.url).href;
     document.head.append(css);
     $('#extensions_settings').append(buildSettingsHtml());
+    let active = initiallyActive;
+    function syncVisibility() {
+        css.disabled = !active;
+        for (const id of ['susage_container', 'susage_menu']) {
+            const element = document.getElementById(id);
+            if (element) element.style.display = active ? '' : 'none';
+        }
+    }
+    function setActive(next) {
+        if (active === next) return;
+        active = next;
+        syncVisibility();
+    }
+    syncVisibility();
 
     $('.susage-tab').on('click', function () {
         const range = $(this).data('range');
@@ -568,14 +585,15 @@ export function mountUsageTracker() {
     });
 
     prune();
-    bindEvents();
+    bindEvents(() => active);
     renderAll();
-    ensureMenu();
+    ensureMenu(syncVisibility);
 
     // 输入单价时表头不刷新，离开输入框后补一次，避免数字停在旧值上
     $('#susage_body').on('focusout', () => {
         setTimeout(() => {
-            if (!$('#susage_body').find('input:focus, select:focus').length) renderAll();
+            if (active && !$('#susage_body').find('input:focus, select:focus').length) renderAll();
         }, 150);
     });
+    return setActive;
 }

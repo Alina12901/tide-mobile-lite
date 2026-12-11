@@ -88,7 +88,8 @@ export function mountImmersiveReading(ctx, root) {
     function sync() {
         const available = active();
         row.hidden = !available;
-        root.toggleAttribute('data-tide-immersive', storage().getItem(key) === '1');
+        root.toggleAttribute('data-tide-immersive', available && storage().getItem(key) === '1');
+        if (!available) toast.classList.remove('show');
         if (!available) root.removeAttribute('data-tide-immersive-controls');
         updateButton();
     }

@@ -2,7 +2,7 @@ const repo = 'Alina12901/tide-mobile-lite';
 const raw = `https://raw.githubusercontent.com/${repo}/main/manifest.json`;
 const sources = [raw, `https://ghproxy.net/${raw}`, `https://cdn.jsdelivr.net/gh/${repo}@main/manifest.json`];
 const localManifest = new URL('./manifest.json', import.meta.url);
-const cacheKey = 'tide-release-check-v4:' + localManifest.pathname;
+const cacheKey = 'tide-release-check-v5:' + localManifest.pathname;
 let pending;
 
 async function readVersion(url) {
@@ -39,7 +39,7 @@ async function probe(context, manual) {
     const version = versions.sort(compare).at(-1);
     const difference = compare(version, installed);
     const confirmed = results[0].status === 'fulfilled' && results[0].value === installed;
-    const state = {version, installed, time:Date.now(), available:difference>0,
+    const state = {version, installed, time:Date.now(), available:difference>0, confirmed,
         message:difference>0 ? `有新版 ${version}（当前 ${installed}），可以立即更新。` : confirmed ? `官方版本与当前版本一致（${installed}）。` : `当前 ${installed}，查询线路暂未发现新版。镜像可能延迟，可稍后再查。`};
     if (difference>0 || confirmed) context.accountStorage.setItem(cacheKey, JSON.stringify(state));
     return state;

@@ -3,6 +3,7 @@ import { background_settings } from '/scripts/backgrounds.js';
 import {createSurface} from './reader-surface.js';
 import {mountFloors} from './floor-tools.js';
 import {mountImmersiveReading} from './immersive-reading.js';
+import {findPluginShortcuts} from './plugin-shortcuts.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
 const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-width:1280px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
@@ -19,6 +20,23 @@ const getConnections=()=>connections ||= import('./saved-connections.js').then(m
 const showLauncher = () => pref().getItem('tide-mobile-launcher') !== '0';
 const reopenHint = '如果想再打开，就在魔术棒里或是拓展这打开，浮在页面上的按钮可以选择存在或关闭。';
 const original = () => pref().getItem('tide-mobile-original') === '1';
+const hostStylesheetUrl = new URL('./host.css', import.meta.url).href;
+let hostStylesheet;
+let setUsageTrackerActive;
+function syncHostStyles(active) {
+    if (!hostStylesheet?.isConnected) {
+        hostStylesheet = [...document.querySelectorAll('link[rel~=stylesheet]')].find(link => link.href === hostStylesheetUrl);
+    }
+    if (hostStylesheet && hostStylesheet.disabled !== !active) hostStylesheet.disabled = !active;
+}
+function clearTideRoot() {
+    for (const name of root.getAttributeNames()) {
+        if (name.startsWith('data-tide-')) root.removeAttribute(name);
+    }
+    for (const name of Array.from(root.style)) {
+        if (name.startsWith('--tide-')) root.style.removeProperty(name);
+    }
+}
 // The native splash can close before the shell has painted. Keep the same
 // artwork underneath it so the handoff also works on slower devices.
 let startupCover, nativeCover, startupDialog, recoveryTimer;
@@ -77,6 +95,7 @@ dock.hidden = true;
 dock.append(launcher);
 let toolModule;
 let toolCurtain;
+let pluginReturn;
 function clearToolCurtain(curtain) {
     curtain?.remove();
     if (curtain === toolCurtain) toolCurtain = null;
@@ -156,9 +175,25 @@ function compactReasoning(chat) {
 }
 let stopCompactReasoning;
 let deskBookmark;
+function closeChatMenus() {
+    for (const [menuId, buttonId] of [['options', 'options_button'], ['extensionsMenu', 'extensionsMenuButton']]) {
+        const menu = document.getElementById(menuId);
+        const button = document.getElementById(buttonId);
+        if (!menu || !button) continue;
+        // Settle any fade before checking visibility. The native toggle also
+        // resets its private open state, so the next tap can reopen the menu.
+        const animation = window.jQuery?.(menu);
+        animation?.finish();
+        if (getComputedStyle(menu).display === 'none') continue;
+        button.click();
+        animation?.finish();
+    }
+}
 function reading(active, visitingDesk = false) {
     if (!active && portraitViewer?.open) portraitViewer.close();
     const enabled = active && mobile.matches && !original();
+    const leavingChat = !enabled && root.matches('[data-tide-reading],[data-tide-host-chat]');
+    if (leavingChat) closeChatMenus();
     const chat = document.getElementById('chat');
     if (visitingDesk && chat && root.matches('[data-tide-reading],[data-tide-host-chat]')) {
         const c = ctx();
@@ -196,7 +231,8 @@ function syncPortrait(){
     root.toggleAttribute('data-tide-portrait',Boolean(avatar));
 }
 function appearance(){
-    const active = mobile.matches && !original() && !root.hasAttribute('data-tide-host-chat');
+    const exited = original();
+    const active = mobile.matches && !exited && !pluginReturn && !root.hasAttribute('data-tide-host-chat');
     const paper = pref().getItem('tide-mobile-skin') === 'paper';
     root.toggleAttribute('data-tide-mobile', active);
     root.toggleAttribute('data-tide-paper', active && paper);
@@ -204,15 +240,50 @@ function appearance(){
     if(active) root.style.setProperty('--tide-user-wall', window.starTideMobile?.globalBackground() || 'none');
     const dark = !paper && pref().getItem('tide-mobile-night') === '1';
     root.toggleAttribute('data-tide-night', active && dark);
-    dock.hidden = !mobile.matches || !frame.hidden || !showLauncher();
+    dock.hidden = exited || !mobile.matches || !frame.hidden || (!pluginReturn && !showLauncher());
+    syncHostStyles(!exited);
+    setUsageTrackerActive?.(!exited);
+    if (exited) clearTideRoot();
     return dark;
 }
 function toggleNight(){pref().setItem('tide-mobile-night',appearance()?'0':'1');return appearance()}
 
-function hide(){clearToolCurtain(toolCurtain);finishStartup();reading(false);toolModule?.closeTool();frame.hidden=true;frame.contentWindow?.suspendTide?.();appearance()}
+function hide(){pluginReturn?.(false);clearToolCurtain(toolCurtain);finishStartup();reading(false);toolModule?.closeTool();frame.hidden=true;frame.contentWindow?.suspendTide?.();appearance()}
+
+function openPluginShortcut(key) {
+    const shortcut = findPluginShortcuts().get(key);
+    if (!shortcut) throw Error('这个扩展入口当前不可用。');
+    if (frame.hidden || pluginReturn || toolCurtain) return;
+    const {button, drawer} = shortcut;
+    const panel = drawer?.querySelector(':scope > .drawer-content');
+    const wasOpen = panel?.classList.contains('openDrawer');
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.textContent = '‹ 返回潮汐';
+    back.style.cssText = 'width:auto;padding:0 10px;font:600 12px system-ui';
+    pluginReturn = (showFrame = true) => {
+        pluginReturn = null;
+        dock.replaceChildren(launcher);
+        if (!wasOpen && panel?.classList.contains('openDrawer')) button.click();
+        frame.hidden = !showFrame;
+        appearance();
+        if (showFrame) frame.contentWindow?.focus();
+    };
+    back.onclick = event => {
+        event.stopPropagation();
+        pluginReturn?.();
+    };
+    frame.hidden = true;
+    dock.replaceChildren(back);
+    appearance();
+    if (!wasOpen) button.click();
+}
 function show(){
     if (!mobile.matches) return;
+    if (pluginReturn) return pluginReturn();
     pref().setItem('tide-mobile-original','0');
+    syncHostStyles(true);
+    syncPortrait();
     // The launch control stays accessible while the frame is loading.
     if (!frame.src) frame.src = new URL('shell.html',import.meta.url).href;
     else if(frame.contentWindow?.showTideHome){frame.hidden=false;appearance();frame.contentWindow.showTideHome()}
@@ -238,6 +309,11 @@ function displayUpdate(view) {
     action.textContent = view.action || '';
     action.disabled = view.phase === 'installing';
     section.querySelector('[data-version]').textContent = view.message;
+    const badge = section.querySelector('[data-update-badge]');
+    badge.textContent = view.phase === 'ready' ? '待刷新启用'
+        : view.available ? (view.version ? `有新版 ${view.version}` : '有更新')
+        : view.confirmed ? '已是最新版' : '暂未发现新版';
+    badge.hidden = false;
 }
 async function updateAction() {
     if (updateView?.phase === 'ready') return window.location.reload();
@@ -260,12 +336,13 @@ function mountLaunchControls() {
         section.innerHTML = `<div class="inline-drawer">
             <div class="inline-drawer-toggle inline-drawer-header">
                 <strong>潮汐来信</strong>
+                <small data-update-badge role="status" hidden></small>
                 <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
             </div>
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.6.4</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.6.5</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -318,6 +395,8 @@ function mountLaunchControls() {
 const drawerIds={'世界书':'WI-SP-button','API 连接':'sys-settings-button','预设与提示词':'ai-config-button','高级格式':'advanced-formatting-button','用户人设':'persona-management-button','群聊':'rightNavHolder','原版角色管理':'rightNavHolder','扩展与正则':'extensions-settings-button','酒馆背景':'backgrounds-button','用户设置':'user-settings-button'};
 let opening=false;
 window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,immersiveReading:()=>immersiveReading,
+    pluginShortcuts:()=>[...findPluginShortcuts().values()].map(({key,label})=>({key,label})),
+    openPluginShortcut,
     atlasStore:()=>import('./atlas-store.js'),
     ready() {
         if (!mobile.matches || original()) return;
@@ -329,7 +408,10 @@ window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => r
             requestAnimationFrame(() => requestAnimationFrame(finishStartup));
         }
     },
-    restore(){pref().setItem('tide-mobile-original','1');hide()},
+    restore() {
+        pref().setItem('tide-mobile-original','1');
+        hide();
+    },
     async drawer(label, options={}) {
         const id = drawerIds[label];
         if (!id) throw Error('这个工具暂时不可用');
@@ -342,7 +424,7 @@ window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => r
         try {
             toolModule = await import('./tool-page.js');
             if (!curtain.isConnected) return;
-            await toolModule.openTool({id, label, book:options.book, scope:options.scope, back:()=>{
+            await toolModule.openTool({id, label, book:options.book, scope:options.scope, characterAvatar:options.characterAvatar, back:()=>{
                 curtain.removeAttribute('data-ready');
                 try {
                     frame.contentWindow?.refreshTideTheme?.();
@@ -415,7 +497,7 @@ ctx().eventSource.on(ctx().eventTypes.APP_READY,async () => {
     if (document.getElementById('susage_container')) return;
     try {
         const { mountUsageTracker } = await import('./usage-tracker.js');
-        mountUsageTracker();
+        setUsageTrackerActive = mountUsageTracker(!original());
     } catch (error) {
         console.error('[潮汐来信] 用量记账初始化失败', error);
     }

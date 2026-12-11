@@ -1,0 +1,95 @@
+.pluginShortcutAdd {
+    margin-inline-start: auto;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    flex: none;
+}
+
+.pluginShortcutChoice {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+.pluginShortcutChoice small {
+    display: block;
+    color: var(--sub);
+}
+
+.tool[data-plugin-shortcut] span { overflow-wrap: anywhere; }
+
+#recentToggle {
+    min-height: 44px;
+    padding-inline: 10px;
+}
+
+/* Paper's recent list is already limited by the expand and collapse button. */
+#homeRecent .listing:nth-child(n+4) {
+    display: flex;
+}
+
+.albumToolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.albumToolbar .albumSortRow { margin: 0; }
+
+.albumViews {
+    display: inline-flex;
+    margin-inline-start: auto;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.albumViews button {
+    min-height: 40px;
+    min-width: 48px;
+    padding-inline: 9px;
+    border-radius: 9px;
+}
+
+.albumViews [aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--cream);
+}
+
+#album[data-view="small"] #rm_print_characters_block {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 9px 8px;
+}
+
+.albumSmallCard { position: relative; min-width: 0; }
+
+.albumSmallOpen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+    padding: 0;
+    text-align: center;
+}
+
+.albumSmallOpen img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 9px;
+    background: var(--line);
+}
+
+.albumSmallOpen span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 1.5;
+}

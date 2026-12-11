@@ -20,7 +20,12 @@ export function createSurface(ctx, root) {
         if(Number.isFinite(blur)&&blur>=0)root.style.setProperty('--tide-background-blur',Math.min(12,blur)+'px');
         else root.style.removeProperty('--tide-background-blur');
     }
-    function apply(){const p=read(),css=root.style;
+    function apply(){
+        if (!root.matches('[data-tide-reading],[data-tide-host-chat]')) {
+            readability?.stop();
+            return;
+        }
+        const p=read(),css=root.style;
         const custom=['solid','gradient'].includes(p.dialogueMode);
         root.toggleAttribute('data-tide-dialogue-custom',custom);
         root.toggleAttribute('data-tide-dialogue-solid',custom&&p.dialogueMode==='solid');

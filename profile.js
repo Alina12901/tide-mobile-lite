@@ -32,7 +32,19 @@ export function mountProfile(container, character, resolveCharacter) {
     heading.append(label, action);
     const body = document.createElement('div');
     body.className = 'profile-fields';
-    panel.append(heading, body);
+    const management = document.createElement('button');
+    management.type = 'button';
+    management.className = 'tool';
+    management.dataset.go = '角色设定中的角色管理';
+    management.dataset.characterAvatar = character.avatar;
+    const managementLabel = document.createElement('span');
+    managementLabel.textContent = '原版角色管理';
+    const arrow = document.createElement('i');
+    arrow.className = 'tail';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '›';
+    management.append(managementLabel, arrow);
+    panel.append(heading, management, body);
     container.append(panel);
     let status = 'idle';
     panel.addEventListener('toggle', async () => {

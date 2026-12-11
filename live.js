@@ -12,22 +12,84 @@ function appearance(){const skin=ctx().accountStorage.getItem('tide-mobile-skin'
 function noteOf(a){const c=ctx();const group=a.group?c.groups.find(g=>String(g.id)===String(a.group)):null;const ch=c.characters.find(x=>x?.avatar===(group?.members?.[0]??a.avatar));if(!(ch||group))return null;return {avatar:ch?.avatar||'',group:group?.id,file:a.file_id||a.file_name?.replace(/\.jsonl$/,''),name:group?.name||ch.name,count:a.chat_items}}
 function image(avatar){return avatar?`<img src="${safe(ctx().getThumbnailUrl('avatar',avatar))}" alt="" loading="lazy">`:''}
 function lead(){const c=ctx(),active=c.chatId&&noteOf({avatar:c.characters[c.characterId]?.avatar,group:c.groupId,file_id:c.chatId,chat_items:c.chat.length});return active||recents[0]}
-function recentList(){return recents.length?recents.map((r,i)=>`<button class="listing" data-recent="${i}">${image(r.avatar).replace('<img','<img class="thumb"')}<span class="rinfo"><b>${safe(r.name)}</b><small>${safe(r.file||'')}</small></span><span>›</span></button>`).join(''):`<p class="blank">${recentError?'最近会话读取失败':'暂无最近会话'}</p>`}
+const recentPreviewCount = 3;
+const recentExpandedCount = 15;
+let recentExpanded = false;
+function recentList() {
+    const visible = document.documentElement.dataset.skin === 'paper'
+        ? recents.slice(0, recentExpanded ? recentExpandedCount : recentPreviewCount)
+        : recents;
+    return visible.length ? visible.map((r,i)=>`<button class="listing" data-recent="${i}">${image(r.avatar).replace('<img','<img class="thumb"')}<span class="rinfo"><b>${safe(r.name)}</b><small>${safe(r.file||'')}</small></span><span>›</span></button>`).join('')
+        : `<p class="blank">${recentError?'最近会话读取失败':'暂无最近会话'}</p>`;
+}
+function refreshRecentList() {
+    const list = $('#home .recentShort');
+    if (!list) return;
+    list.innerHTML = recentList();
+    const toggle = $('#recentToggle');
+    if (!toggle) return;
+    list.id = 'homeRecent';
+    toggle.hidden = recents.length <= recentPreviewCount;
+    toggle.setAttribute('aria-expanded', String(recentExpanded && !toggle.hidden));
+    const expandedCount = Math.min(recents.length, recentExpandedCount);
+    toggle.textContent = recentExpanded ? '收起 ⌃' : `展开 ${expandedCount} 条 ⌄`;
+}
 function resumeContent(){const r=lead();return `${r?.avatar ? `<img src="/characters/${safe(encodeURIComponent(r.avatar))}" alt="" decoding="async">` : ''}<small class="en">${r?`继续上次聊天　 /　 第 ${r.count??0} 章`:'开启一段聊天'}</small><h2>${safe(r?.name||'选择角色')}</h2><span class="next">${I('next')}</span>`}
 function homeDraw(){
     const paper = document.documentElement.dataset.skin === 'paper';
     if ($('#home .hero')) {
         drawVersionNotice();
         $('#home [data-resume]').innerHTML = resumeContent();
-        $('#home .recentShort').innerHTML = recentList();
+        refreshRecentList();
         $('#home .ledgerTile').outerHTML = ledgerTile();
         return;
     }
-    const historyAccess = paper ? '<small>全部记录在酒馆目录</small>' : '<button data-go="聊天记录" class="hint">全部 ›</button>';
-    $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],[paper?'history':'box',paper?'聊天记录':'酒馆目录',paper?'按角色翻阅存档':'其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2>${historyAccess}</div><div class="glass recentShort">${recentList()}</div></div>`;drawVersionNotice()}
+    const historyAccess = paper
+        ? '<button type="button" id="recentToggle" class="hint" aria-controls="homeRecent" hidden></button>'
+        : '<button data-go="聊天记录" class="hint">全部 ›</button>';
+    $('#home').innerHTML=`<div class="hero">${art}<div class="heroCopy"><span class="cap">01　/　THE READING ROOM</span><h1>潮汐来信</h1><p>潮声未歇，故事待续。</p></div><small class="folio en">XINGCHUI　 ·　 VOL. 01</small></div><div class="homebody"><div class="sect"><h2>续读</h2><small>LAST CONVERSATION</small></div><button class="resume" data-resume>${resumeContent()}</button><div class="sect"><h2>人间清欢</h2><small>WORKSPACE</small></div><div class="tiles">${[['book','世界书','条目与世界设定'],['api','API 连接','模型与连接配置'],['pen','预设与提示词','当前预设与生成参数'],[paper?'history':'box',paper?'聊天记录':'酒馆目录',paper?'按角色翻阅存档':'其余设置与工具']].map(([k,n,l])=>`<button class="tile" data-go="${n}">${I(k)}<b>${n}</b><small>${l}</small></button>`).join('')}${ledgerTile()}</div><div class="sect"><h2>最近会话</h2>${historyAccess}</div><div class="glass recentShort"></div></div>`;
+    refreshRecentList();
+    const toggle = $('#recentToggle');
+    if (toggle) {
+        toggle.onclick = () => {
+            recentExpanded = !recentExpanded;
+            refreshRecentList();
+            if (recentExpanded) {
+                $('#homeRecent').children[recentPreviewCount]?.scrollIntoView({block:'nearest'});
+            }
+        };
+    }
+    drawVersionNotice();
+}
 let available = [], filtered = [], shown = 0, sentinel, flip, generation = 0;
 let folderShelf;
 const BATCH = 12;
+const albumViewKey = 'tide-album-view';
+let albumView = 'cover';
+const albumViewControls = document.createElement('div');
+albumViewControls.className = 'albumViews';
+albumViewControls.setAttribute('role', 'group');
+albumViewControls.setAttribute('aria-label', '角色展示模式');
+albumViewControls.innerHTML = '<button type="button" data-view="cover">相册</button><button type="button" data-view="small">小图</button>';
+const albumSortLabel = $('#albumSort').closest('label');
+const albumToolbar = document.createElement('div');
+albumToolbar.className = 'albumToolbar';
+albumSortLabel.before(albumToolbar);
+albumToolbar.append(albumSortLabel, albumViewControls);
+function setAlbumView(view) {
+    albumView = view === 'small' ? 'small' : 'cover';
+    $('#album').dataset.view = albumView;
+    $('#album > .hint').textContent = albumView === 'small' ? '点小图进入聊天。' : '轻点封面读小传，上下滑动继续挑选。';
+    for (const button of albumViewControls.children) button.setAttribute('aria-pressed', String(button.dataset.view === albumView));
+}
+setAlbumView(albumView);
+albumViewControls.addEventListener('click', event => {
+    const button = event.target.closest('[data-view]');
+    if (!button || button.dataset.view === albumView) return;
+    setAlbumView(button.dataset.view);
+    ctx().accountStorage.setItem(albumViewKey, albumView);
+    filterCards();
+});
 function releaseCards() {
     generation++;
     folderShelf?.leave();
@@ -39,14 +101,30 @@ function releaseCards() {
 }
 function drawBatch() {
     if (!flip || page !== 'album') return;
+    const small = albumView === 'small';
     const cards = filtered.slice(shown, shown + BATCH).map(({ch,i}) => {
         const el = document.createElement('div');
-        el.className = 'character_select';
+        el.className = small ? 'albumSmallCard' : 'character_select';
         el.dataset.chid = i;
         el.dataset.avatar = ch.avatar;
+        if (small) {
+            const button = document.createElement('button');
+            button.className = 'albumSmallOpen';
+            button.type = 'button';
+            const cover = new Image();
+            cover.alt = '';
+            cover.loading = 'lazy';
+            cover.decoding = 'async';
+            cover.src = ctx().getThumbnailUrl('avatar', ch.avatar);
+            const name = document.createElement('span');
+            name.textContent = ch.name || '未命名角色';
+            button.ariaLabel = `进入聊天 · ${name.textContent}`;
+            button.append(cover, name);
+            el.append(button);
+        }
         return el;
     });
-    flip.enhanceBatch(cards);
+    if (!small) flip.enhanceBatch(cards);
     folderShelf?.decorate(cards);
     $('#rm_print_characters_block').append(...cards);
     shown += cards.length;
@@ -117,6 +195,7 @@ async function gallery() {
     try { [flip, folders] = await Promise.all([import('./flip.js'),import('./folders.js')]); } catch { return fail(Error('相册暂时无法加载，请重试')); }
     if (ticket !== generation || page !== 'album') return;
     const store = ctx().accountStorage;
+    setAlbumView(store.getItem(albumViewKey));
     const sortSelect = $('#albumSort');
     sortSelect.value = store.getItem(albumSortKey) === 'name' ? 'name' : 'recent';
     available = prepareAlbum(ctx().characters,store,sortSelect.value);
@@ -181,7 +260,66 @@ window.showTideChat = () => {
     setReading(true);
 };
 function go(k){setReading(false);resetDesk();stopAtlas();closePanel();if(page==='album'&&k!=='album')releaseCards();page=k;$('#album').hidden=k!=='album';$('#home').hidden=k!=='home';$('#brand').innerHTML='<b>星垂</b><small>TAVERN</small>';$('#nav').innerHTML=[['home','首页'],['album','角色'],['chat','聊天']].map(([x,n])=>`<button data-tab="${x}" class="${k===x?'on':''}">${I(x)}${n}</button>`).join('');if(k==='album')gallery();else homeDraw()}
-function drawer(){pop('drawer','酒馆目录','INDEX　 /　 XINGCHUI',Object.entries(tools).map(([g,items])=>`<p class="cap group">${g}</p>${items.map(([n,k])=>menuItem(k,n)).join('')}`).join(''))}
+const shortcutsKey = 'tide-plugin-shortcuts';
+function savedPluginShortcuts() {
+    try {
+        const entries = JSON.parse(ctx().accountStorage.getItem(shortcutsKey));
+        if (Array.isArray(entries)) return entries.filter(entry => typeof entry?.key === 'string' && typeof entry.label === 'string');
+    } catch { /* No saved shortcuts. */ }
+    return [];
+}
+function drawer() {
+    const saved = savedPluginShortcuts();
+    const sections = Object.entries(tools).map(([group, items]) =>
+        `<p class="cap group">${group}</p>${items.map(([name, icon]) => menuItem(icon, name)).join('')}`).join('');
+    const shortcuts = saved.map(({key, label}) =>
+        `<button class="tool" type="button" data-plugin-shortcut="${safe(key)}">${I('box')}<span>${safe(label)}</span><i class="tail" aria-hidden="true">›</i></button>`).join('');
+    pop('drawer','酒馆目录','INDEX　 /　 XINGCHUI',
+        (shortcuts ? `<p class="cap group">扩展快捷入口</p>${shortcuts}` : '') + sections);
+    const add = $('#panel [data-close]');
+    add.type = 'button';
+    add.removeAttribute('data-close');
+    add.classList.add('pluginShortcutAdd');
+    add.ariaLabel = '添加或移除扩展快捷入口';
+    add.innerHTML = I('plus');
+    add.onclick = pluginShortcutPicker;
+    for (const button of $('#panel').querySelectorAll('[data-plugin-shortcut]')) {
+        button.onclick = () => {
+            try {
+                host.openPluginShortcut(button.dataset.pluginShortcut);
+                $('#pluginShortcutStatus')?.remove();
+            } catch (error) {
+                let status = $('#pluginShortcutStatus');
+                if (!status) {
+                    status = document.createElement('p');
+                    status.id = 'pluginShortcutStatus';
+                    status.className = 'hint';
+                    status.setAttribute('role', 'status');
+                    button.after(status);
+                }
+                status.textContent = error.message;
+            }
+        };
+    }
+}
+function pluginShortcutPicker() {
+    const saved = new Map(savedPluginShortcuts().map(entry => [entry.key, entry]));
+    const candidates = new Map(host.pluginShortcuts().map(entry => [entry.key, entry]));
+    const entries = new Map([...saved, ...candidates]);
+    const choices = [...entries.values()].map(({key, label}) =>
+        `<label class="tideChoice pluginShortcutChoice"><input type="checkbox" value="${safe(key)}" ${saved.has(key) ? 'checked' : ''}><span>${safe(label)}${candidates.has(key) ? '' : '<small>当前不可用</small>'}</span></label>`).join('');
+    pop('drawer','添加扩展入口','', `<form id="pluginShortcutPicker">
+        ${choices || '<p class="hint">当前没有可添加的酒馆顶栏扩展按钮。</p>'}
+        <div class="tideControls"><button type="button" id="pluginShortcutBack">返回目录</button>${choices ? '<button type="submit">保存</button>' : ''}</div>
+    </form>`);
+    $('#pluginShortcutBack').onclick = drawer;
+    $('#pluginShortcutPicker').onsubmit = event => {
+        event.preventDefault();
+        const selected = [...event.currentTarget.querySelectorAll('input:checked')].map(input => entries.get(input.value));
+        ctx().accountStorage.setItem(shortcutsKey, JSON.stringify(selected));
+        drawer();
+    };
+}
 let versionState = '';
 function themePanel() {
     const global = host.heroGlobal?.();
@@ -195,7 +333,7 @@ function themePanel() {
         menuItem('palette', (global ? '✓ ' : '') + '跟随全局背景','hero-global') +
         (global && !host.globalBackground?.() ? '<p class="hint">当前全局背景为空。点「选择酒馆背景」选一张图。</p>' : '') +
         menuItem('palette','选择酒馆背景','酒馆背景') + menuItem('history','检查潮汐更新','检查更新') +
-        '<p class="hint" role="status" data-update-status></p><button class="action" hidden data-install-tide></button>' + menuItem('left','恢复原版酒馆','original') + `<p class="hint">${safe(host.reopenHint || '')}</p>`);
+        '<p class="hint" role="status" data-update-status></p><button class="action" hidden data-install-tide></button>' + menuItem('left','返回原版酒馆','original') + `<p class="hint">${safe(host.reopenHint || '')}</p>`);
     $('[data-update-status]').textContent = versionState;
     renderInstallButton();
 }
@@ -218,16 +356,31 @@ async function openHistory(){
     if(alive())await mountHistory(box,{ctx,host,noteOf,safe,alive,afterDelete:r=>{
         requestId++;
         recents=recents.filter(x=>!(x.group===r.group && x.avatar===r.avatar && x.file===r.file));
-        if($('#home .recentShort')){ $('#home .recentShort').innerHTML=recentList(); $('#home [data-resume]').innerHTML=resumeContent(); }
+        if($('#home .recentShort')){ refreshRecentList(); $('#home [data-resume]').innerHTML=resumeContent(); }
     }});
 }
 function route(n){if(n==='layers')return layerPanel();if(n==='reader')return readerPanel();if(n==='version-details')return themePanel();if(n==='later'){ctx().accountStorage.setItem('tide-snooze',updateIdentity());return drawVersionNotice()} if(n==='编辑绑定人设')return host.drawer('用户人设',{scope:'当前会话　/　搭配人设',after:refreshDeskPersona});if(n==='酒馆目录')return drawer();if(n==='世界书')return openAtlas();if(n==='角色相册')return go('album');if(n==='聊天记录')return openHistory();if(n==='Token 用量'||n==='token')return showLedger();if(n==='主题与背景')return themePanel();if(n==='检查更新')return refreshUpdate(true);if(n==='skin-native'||n==='skin-paper'){ctx().accountStorage.setItem('tide-mobile-skin',n==='skin-paper'?'paper':'native');appearance();$('#home').replaceChildren();homeDraw();return themePanel()}if(n==='hero-default'||n==='hero-global'){host.heroGlobal(n==='hero-global');appearance();return themePanel()}if(n==='original'){closePanel();host.restore();return}return host.drawer(n,{scope:page==='desk'?'当前会话　/　手边工具':'人间清欢　/　WORKSPACE'})}
 window.showTideHome=async()=>{appearance();go('home');const seq=++requestId;try{const res=await fetch('/api/chats/recent',{method:'POST',headers:ctx().getRequestHeaders(),body:JSON.stringify({max:16,pinned:[]})});if(!res.ok)throw Error();const data=await res.json();if(seq!==requestId)return;recents=data.map(noteOf).filter(Boolean);recentError=false}catch{if(seq!==requestId)return;recentError=true}if(page==='home'){
     $('#home [data-resume]').innerHTML=resumeContent();
-    $('#home .recentShort').innerHTML=recentList();
+    refreshRecentList();
 }};
+function routeTool(button) {
+    if (button.dataset.go === '角色设定中的角色管理') {
+        return host.drawer('原版角色管理', {
+            scope: '当前会话　/　角色设定',
+            characterAvatar: button.dataset.characterAvatar,
+        });
+    }
+    return route(button.dataset.go);
+}
 async function resumeChat(){const r=lead();if(r)await host.open(r);else go('album')}
-document.addEventListener('click',async e=>{try{if(e.target===$('#shade')||e.target.closest('[data-close]'))return closePanel();const btn=e.target.closest('[data-go],[data-tab],[data-recent],[data-resume],.star-enter');if(!btn)return;if(btn.matches('.star-enter'))await host.open({avatar:btn.closest('[data-avatar]').dataset.avatar});else if(btn.hasAttribute('data-resume')||btn.dataset.tab==='chat')await resumeChat();else if(btn.hasAttribute('data-recent'))await host.open(recents[Number(btn.dataset.recent)]);else if(btn.dataset.tab)go(btn.dataset.tab);else await route(btn.dataset.go)}catch(err){fail(err)}});
+document.addEventListener('click',async e=>{try{if(e.target===$('#shade')||e.target.closest('[data-close]'))return closePanel();const btn=e.target.closest('[data-go],[data-tab],[data-recent],[data-resume],.star-enter');if(!btn)return;if(btn.matches('.star-enter'))await host.open({avatar:btn.closest('[data-avatar]').dataset.avatar});else if(btn.hasAttribute('data-resume')||btn.dataset.tab==='chat')await resumeChat();else if(btn.hasAttribute('data-recent'))await host.open(recents[Number(btn.dataset.recent)]);else if(btn.dataset.tab)go(btn.dataset.tab);else await routeTool(btn)}catch(err){fail(err)}});
+$('#album').addEventListener('click', async event => {
+    const button = event.target.closest('.albumSmallOpen');
+    if (!button) return;
+    try { await host.open({avatar:button.closest('[data-avatar]').dataset.avatar}); }
+    catch (error) { fail(error); }
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(layer)closePanel();else if(atlas)atlas.back();else if(page==='desk')window.showTideChat();else if(page==='chat')returnFromChat();else if(page==='album')go('home')}});
 icons.moon='M20 14a8.5 8.5 0 0 1-10-11A9 9 0 1 0 20 14z';icons.sun='M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2';$('#left').ariaLabel='全部功能';$('#left').innerHTML=I('menu');$('#left').onclick=drawer;$('#right').ariaLabel='外观选项';$('#right').innerHTML=I('settings');$('#right').onclick=()=>route('主题与背景');$('#lightSwitch').onclick=()=>{host.toggleNight();appearance()};$('#searchLabel').insertAdjacentHTML('afterbegin',I('search'));$('#searchBox').oninput=filterCards;
 

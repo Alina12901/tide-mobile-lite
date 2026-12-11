@@ -321,6 +321,8 @@ html[data-tide-layer-colors] #chat {--SmartThemeBodyColor:var(--tide-ink-body,#f
 
 @media(min-width:551px){html[data-tide-mobile][data-tide-reading] #chat .mes,html[data-tide-mobile][data-tide-reading] #form_sheld{max-width:min(100%,960px)}}
 
+html[data-tide-reading] #bg1 {transition:none}
+
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-wall][data-tide-wall] #bg1 {
     opacity:1!important;
 }
@@ -337,7 +339,7 @@ html:is([data-tide-reading],[data-tide-host-chat])[data-tide-song] #chat .mes_te
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set][data-tide-glass-set][data-tide-glass-set] #bg1{opacity:1!important;}
 /* Filter only the background image; veil opacity and foreground stay independent. */
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-blur-set][data-tide-blur-set][data-tide-blur-set] #bg1{filter:blur(var(--tide-background-blur))!important;}
-html[data-tide-reading][data-tide-glass-set][data-tide-portrait]:not([data-tide-custom-image]) #bg1{background-image:var(--tide-portrait)!important;}
+html[data-tide-reading][data-tide-glass-set][data-tide-portrait]:not([data-tide-custom-image]):not([data-tide-paper]) #bg1{background-image:var(--tide-portrait)!important;}
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set] #bg1::after{content:'';position:absolute;inset:0;background:rgba(12,10,19,var(--tide-glass-alpha));pointer-events:none;}
 html:is([data-tide-reading],[data-tide-host-chat])[data-tide-glass-set] :is(#chat,#sheld){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:transparent!important;}
 .susage-popup .susage-popup-range {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);grid-template-areas:"label cost" "num num";gap:2px 8px;align-items:baseline;}
@@ -448,9 +450,10 @@ html[data-tide-paper][data-tide-reading]{
     --SmartThemeShadowColor:transparent!important;
 }
 html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]) #bg1{
-    background:#ede4d7 url('./paper-texture.webp') center/640px 640px!important;
+    background:#f3eadc url('./paper-botanical.webp') center/cover no-repeat!important;
 }
-html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]) #bg1::after{background:transparent!important}
+html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]):not([data-tide-blur-set]) #bg1{filter:none!important;}
+html[data-tide-paper][data-tide-reading]:not([data-tide-custom-image]):not([data-tide-glass-set]) #bg1::after{background:transparent!important}
 html[data-tide-paper][data-tide-reading] #sheld,
 html[data-tide-paper][data-tide-reading] #chat{
     background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;

@@ -38,39 +38,119 @@ function readerPanel() {
     $('#readerFace').value=p.face; $('#readerSize').value=p.size; $('#readerLine').value=p.line;
     const surface=host.surface,v=surface.read();
     mountDialogueColors(surface,v);
-    $('#readerSample').insertAdjacentHTML('beforebegin',`<label class="tideField">当前角色背景<select id="surfaceWall"><option value="">跟随原外观</option></select></label><button id="surfaceLoad">从酒馆图库选择</button><label class="tideField">背景图片不透明度<input id="surfaceOpacity" type="range" min="0" max="100" value="${v.opacity<0?100:v.opacity}"><output></output></label><label class="tideField">文字阴影<select id="surfaceShadow"><option value="theme">跟随原外观</option><option value="light">浅色光晕</option><option value="dark">深色阴影</option><option value="off">无阴影</option></select></label><label class="tideField">聊天宽度<select id="surfaceWidth"><option value="0">自适应／跟随主题</option><option value="75">75%</option><option value="90">90%</option><option value="100">全宽</option></select></label><button id="surfaceReset">恢复当前角色默认外观</button>`);
-    const wall=$('#surfaceWall'),load=$('#surfaceLoad'),op=$('#surfaceOpacity'),shadow=$('#surfaceShadow'),width=$('#surfaceWidth');
-    wall.closest('label').remove();load.textContent='浏览背景图库';load.insertAdjacentHTML('afterend','<button id="surfaceUpload">从手机相册上传</button><input id="wallFile" type="file" accept="image/*" hidden><div id="wallGrid" class="wall-grid"></div><small id="wallStatus" role="status"></small>');
-    const grid=$('#wallGrid'),status=$('#wallStatus'),file=$('#wallFile'),upload=$('#surfaceUpload');status.textContent=v.wall||'跟随原外观';shadow.value=v.shadow;width.value=v.width;
+    $('#readerSample').insertAdjacentHTML('beforebegin',`
+        <div class="tideControls">
+            <button type="button" id="surfaceLoad">浏览背景图库</button>
+            <button type="button" id="surfaceUpload">从手机相册上传</button>
+            <button type="button" id="surfaceWallReset">使用主题默认背景</button>
+        </div>
+        <input id="wallFile" type="file" accept="image/*" hidden>
+        <div id="wallGrid" class="wall-grid"></div><small id="wallStatus" role="status"></small>
+        <label class="tideField">遮罩透明度<input id="surfaceOpacity" type="range" min="0" max="100"><output></output></label>
+        <label class="tideField">文字阴影<select id="surfaceShadow"><option value="theme">跟随主题</option><option value="light">浅色光晕</option><option value="dark">深色阴影</option><option value="off">无阴影</option></select></label>
+        <label class="tideField">聊天宽度<select id="surfaceWidth"><option value="0">自适应／跟随主题</option><option value="75">75%</option><option value="90">90%</option><option value="100">全宽</option></select></label>`);
+    const load=$('#surfaceLoad'),op=$('#surfaceOpacity'),shadow=$('#surfaceShadow'),width=$('#surfaceWidth');
+    const grid=$('#wallGrid'),status=$('#wallStatus'),file=$('#wallFile'),upload=$('#surfaceUpload'),wallReset=$('#surfaceWallReset');
+    let wallRequest = 0;
+    const panelIsOpen = () => grid.isConnected && layer === '阅读设置' && !$('#shade').hidden;
+    function showWall(name, label = name, legacyOpacity = -1) {
+        status.textContent = label || '当前背景：跟随主题';
+        wallReset.disabled = !name && legacyOpacity < 0;
+    }
+    function chooseWall(name, label) {
+        wallRequest++;
+        surface.save({wall:name,opacity:-1});
+        showWall(name,label);
+        grid.replaceChildren();
+    }
+    showWall(v.wall,v.wall,v.opacity);
+    wallReset.onclick = () => chooseWall('');
+    shadow.value=v.shadow; width.value=v.width;
     shadow.closest('label').insertAdjacentHTML('afterend',`<label class="tideChoice"><input id="clearColorShadow" type="checkbox" ${v.clearColorShadow?'checked':''}>彩色字去阴影</label>`);
     $('#clearColorShadow').onchange=e=>surface.save({clearColorShadow:e.target.checked});
     $('#clearColorShadow').closest('label').insertAdjacentHTML('afterend',`<label class="tideChoice"><input id="autoContrast" type="checkbox" ${v.autoContrast?'checked':''}>增强普通正文对比度</label><small>阴影和对比度只调整普通正文；小手机、插件面板和嵌入组件保留自己的外观。</small>`);
     $('#autoContrast').onchange=e=>surface.save({autoContrast:e.target.checked});
-    load.onclick=async()=>{load.disabled=true;try{const names=[...new Set(await surface.images())];if(!grid.isConnected)return;let start=0;grid.replaceChildren();function batch(){for(const name of names.slice(start,start+24)){const btn=document.createElement('button'),img=new Image();img.loading='lazy';img.decoding='async';img.src=ctx().getThumbnailUrl('bg',name);img.alt=name;btn.title=name;btn.append(img);btn.onclick=()=>{surface.save({wall:name});status.textContent=name;grid.replaceChildren()};grid.append(btn)}start+=24;if(start<names.length){const more=document.createElement('button');more.textContent='更多';more.onclick=()=>{more.remove();batch()};grid.append(more)}}batch();}catch{status.textContent='图库读取失败，请重试'}finally{load.disabled=false}};
-    upload.onclick=()=>file.click();file.onchange=async()=>{const photo=file.files[0];if(!photo)return;upload.disabled=true;status.textContent='上传中…';try{const name=await surface.upload(photo);if(grid.isConnected){surface.save({wall:name});status.textContent='已应用：'+photo.name;grid.replaceChildren()}}catch{status.textContent='上传失败，请检查连接，或选择 JPG、PNG、WebP 图片重试。'}finally{upload.disabled=false;file.value=''}};
-    op.parentElement.firstChild.textContent='遮罩透明度';op.value=v.transparency>=0?v.transparency:(!host.appearance()&&!(p.overlay&&p.hostChat)?22:50);
-    wall.onchange=()=>surface.save({wall:wall.value});width.onchange=()=>surface.save({width:Number(width.value)});
+    load.onclick=async()=>{
+        load.disabled=true;
+        const request = ++wallRequest;
+        try {
+            const names=[...new Set(await surface.images())];
+            if (!panelIsOpen() || request !== wallRequest) return;
+            grid.replaceChildren();
+            let offset = 0;
+            function appendBatch() {
+                for (const name of names.slice(offset,offset+24)) {
+                    const button=document.createElement('button'), image=new Image();
+                    image.loading='lazy'; image.decoding='async'; image.src=ctx().getThumbnailUrl('bg',name); image.alt=name;
+                    button.title=name;
+                    button.append(image);
+                    button.onclick=()=>chooseWall(name);
+                    grid.append(button);
+                }
+                offset+=24;
+                if (offset<names.length) {
+                    const more=document.createElement('button');
+                    more.textContent='更多';
+                    more.onclick=()=>{more.remove();appendBatch();};
+                    grid.append(more);
+                }
+            }
+            appendBatch();
+        } catch {
+            if (panelIsOpen() && request === wallRequest) status.textContent='图库读取失败，请重试';
+        } finally { load.disabled=false; }
+    };
+    upload.onclick=()=>file.click();
+    file.onchange=async()=>{
+        const photo=file.files[0];
+        if (!photo) return;
+        const request=++wallRequest;
+        upload.disabled=true;
+        status.textContent='上传中…';
+        try {
+            const name=await surface.upload(photo);
+            if (panelIsOpen() && request === wallRequest) chooseWall(name,'已应用：'+photo.name);
+        } catch {
+            if (panelIsOpen() && request === wallRequest) status.textContent='上传失败，请检查连接，或选择 JPG、PNG、WebP 图片重试。';
+        } finally {
+            upload.disabled=false;
+            file.value='';
+        }
+    };
+    const paper = document.documentElement.dataset.skin === 'paper';
+    const usesHostChat = p.overlay && p.hostChat;
+    const themeTransparency = usesHostChat || host.appearance() ? 50 : paper && !v.wall ? 100 : 22;
+    op.value=v.transparency>=0?v.transparency:themeTransparency;
+    width.onchange=()=>surface.save({width:Number(width.value)});
     op.closest('label').insertAdjacentHTML('afterend','<label class="tideField">背景模糊度<input id="surfaceBlur" type="range" min="0" max="12" step="1"><output></output></label><small>遮罩透明度控制明暗；背景模糊度为 0 时完全清晰，只调整背景。</small>');
     const blur=$('#surfaceBlur'),bg=parent.document.getElementById('bg1');
-    const inheritedBlur=bg?Number(parent.getComputedStyle(bg).filter.match(/blur\(([\d.]+)px\)/)?.[1]||0):0;
+    const inheritedBlur = usesHostChat
+        ? Number(bg && parent.getComputedStyle(bg).filter.match(/blur\(([\d.]+)px\)/)?.[1] || 0)
+        : paper && !v.wall ? 0 : parent.document.documentElement.hasAttribute('data-tide-portrait') ? 8 : 0;
     blur.value=v.blur>=0?v.blur:inheritedBlur;
     const opacityLabel=()=>op.nextElementSibling.textContent=op.value+'%';
     const blurLabel=()=>blur.nextElementSibling.textContent=blur.value==='0'?'0 · 清晰':blur.value+' px';
-    opacityLabel();blurLabel();
+    if (v.transparency < 0) op.nextElementSibling.textContent='跟随主题'; else opacityLabel();
+    if (v.blur < 0) blur.nextElementSibling.textContent='跟随主题'; else blurLabel();
     op.oninput=()=>{opacityLabel();surface.previewBackground({transparency:Number(op.value)});};
     blur.oninput=()=>{blurLabel();surface.previewBackground({blur:Number(blur.value)});};
     op.onchange=()=>surface.save({transparency:Number(op.value)});
     blur.onchange=()=>surface.save({blur:Number(blur.value)});
-    shadow.onchange=()=>{surface.save({shadow:shadow.value});preview();};$('#surfaceReset').onclick=()=>{surface.reset();readerPanel()};
+    shadow.onchange=()=>{surface.save({shadow:shadow.value});preview();};
     function preview() {
         const sample=$('#readerSample'), vars=parent.document.documentElement.style;
-        sample.style.fontFamily=$('#readerFace').value==='default' ? (vars.getPropertyValue('--tide-layer-font') || 'system-ui,sans-serif') : vars.getPropertyValue('--tide-reader-face');
+        sample.style.fontFamily=vars.getPropertyValue('--tide-reader-face') || (paper && !usesHostChat ? 'TideSong,serif' : 'system-ui,sans-serif');
         sample.style.fontSize=($('#sizeValue').textContent=$('#readerSize').value+'px');
         sample.style.textShadow=shadow.value==='theme'?'':vars.getPropertyValue('--tide-text-shadow');
         sample.style.lineHeight=($('#lineValue').textContent=$('#readerLine').value);
     }
     for(const [id,key] of [['#readerFace','face'],['#readerSize','size'],['#readerLine','line']]) $(id).oninput=e=>{ style.save({[key]:e.target.value}); preview(); };
-    $('#resetReader').onclick=()=>{style.save({face:'default',size:14,line:1.7});readerPanel()}; preview();
+    $('#resetReader').onclick=()=>{
+        style.save({face:'default',size:14,line:1.7});
+        surface.reset();
+        readerPanel();
+    };
+    preview();
 }
 function mountDialogueColors(surface,v){
     const initial=document.documentElement.dataset.skin==='paper'?'paper':document.documentElement.dataset.mode==='night'?'night':'day';

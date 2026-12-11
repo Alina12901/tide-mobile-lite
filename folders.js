@@ -93,7 +93,7 @@ export function albumFolders({album, search, storage, thumbnail, sheet, close, f
         document.getElementById('confirmFolderDrop').onclick=()=>{folders=folders.filter(f=>f.id!==id);persist();close();editing=false;index();render()};
     }
     function edit(value) {editing=value;album.classList.toggle('folderEditing',value);render();}
-    function eligible(el){return current && current!=='none' ? el.closest('.star-flip-card') : !current && el.closest('.folderTile');}
+    function eligible(el){return current && current!=='none' ? el.closest('.star-flip-card,.albumSmallCard') : !current && el.closest('.folderTile');}
     function cancel(){clearTimeout(timer);start=null;}
     album.addEventListener('pointerdown',e=>{
         cancel();swallow=false;

@@ -2,27 +2,9 @@ const storageKey = 'tide-message-counts';
 const selector = ':scope > .mes_block > .mes_text';
 const footerSelector = '.tide-message-counts';
 const countableRow = '.mes[mesid]:not([mesid="0"])';
-
-function tokenizerFor(message) {
-    // Only route known model families to their matching vocabulary. The host's
-    // generic count helper can silently estimate or use a different vocabulary.
-    const model = String(message?.extra?.model ?? '').replace(/^openai\//, '');
-    if (/^(?:gpt-4o(?:-mini)?|gpt-4\.[15](?:-mini|-nano|-preview)?|gpt-5(?:\.[1-5])?(?:-mini|-nano)?|o[134](?:-mini|-preview)?)(?:-\d{4}-\d{2}-\d{2})?$/.test(model)) return 'gpt-4o';
-    if (/^(?:gpt-4(?:-turbo|-32k)?|gpt-3\.5-turbo(?:-16k)?)(?:-\d{4}(?:-\d{2}-\d{2})?)?$/.test(model)) return 'gpt-4';
-    return null;
-}
-
-async function tokenize(text, model, context, signal) {
-    const response = await fetch(`/api/tokenizers/openai/encode?model=${model}`, {
-        method: 'POST',
-        headers: context.getRequestHeaders(),
-        body: JSON.stringify({text}),
-        signal,
-    });
-    if (!response.ok) return null;
-    const {count, ids} = await response.json();
-    return Number.isInteger(count) && count > 0 && ids?.length === count ? count : null;
-}
+const textEncoder = new TextEncoder();
+// Match SillyTavern's generic estimate using UTF-8 byte length.
+const bytesPerToken = 3.35;
 
 export function createMessageCounts(getContext, isReading) {
     let settings;
@@ -63,11 +45,8 @@ function watch(chat, options, getContext) {
     const visible = new Set();
     const pending = new Set();
     const results = new WeakMap();
-    const controller = new AbortController();
     const {eventSource, eventTypes} = getContext();
     let frame = 0;
-    let counting = false;
-    let active = true;
 
     function schedule(row) {
         if (!visible.has(row)) return;
@@ -89,7 +68,7 @@ function watch(chat, options, getContext) {
 
     function render() {
         frame = 0;
-        const context = options.tokens ? getContext() : null;
+        const messages = options.tokens ? getContext().chat : null;
         const generating = document.body.dataset.generating === 'true';
         for (const row of pending) {
             pending.delete(row);
@@ -105,10 +84,8 @@ function watch(chat, options, getContext) {
                 continue;
             }
             const index = Number(row.getAttribute('mesid'));
-            const message = showTokens ? context.chat[index] : null;
-            const unfinished = generating && index >= context?.chat.length - 1;
-            const source = !unfinished && typeof message?.mes === 'string' && message.mes.trim() ? message.mes : '';
-            const model = source ? tokenizerFor(message) : null;
+            const unfinished = showTokens && generating && index >= messages.length - 1;
+            const source = showTokens && !unfinished ? messages[index]?.mes : null;
             const text = options.chars ? body.innerText.trim() : '';
             let result = results.get(row);
             if (!result) {
@@ -124,21 +101,14 @@ function watch(chat, options, getContext) {
                 }
                 parts.push(`${result.chars} 字`);
             }
-            if (model && (result.token?.source !== source || result.token.model !== model)) {
-                result.token = {source, model};
+            if (typeof source === 'string' && source) {
+                if (result.tokenSource !== source) {
+                    result.tokenSource = source;
+                    result.tokens = source.trim() ? Math.ceil(textEncoder.encode(source).length / bytesPerToken) : 0;
+                }
+                if (result.tokens > 0) parts.push(`约 ${result.tokens} Token`);
             }
-            const token = model ? result.token : null;
-            if (token?.count > 0) parts.push(`${token.count} Token`);
             putFooter(body, parts.join(' · '));
-            if (token && !counting && token.count === undefined && !generating) {
-                counting = true;
-                tokenize(source, model, context, controller.signal).then(count => {
-                    token.count = count;
-                }).catch(() => { token.count = null; }).finally(() => {
-                    counting = false;
-                    if (active) visible.forEach(schedule);
-                });
-            }
         }
     }
 
@@ -179,8 +149,6 @@ function watch(chat, options, getContext) {
     if (options.tokens) changes.observe(document.body, {attributes:true, attributeFilter:['data-generating']});
     chat.querySelectorAll(`:scope > ${countableRow}`).forEach(row => intersection.observe(row));
     return () => {
-        active = false;
-        controller.abort();
         for (const event of events) eventSource.removeListener(event, refresh);
         changes.disconnect();
         intersection.disconnect();

@@ -41,7 +41,7 @@ function readerPanel() {
     const counts = host.messageCounts.read();
     $('#readerSample').insertAdjacentHTML('beforebegin', `
         <label class="tideChoice"><input type="checkbox" id="showMessageChars"> 正文末尾显示字数</label>
-        <label class="tideChoice"><input type="checkbox" id="showMessageTokens"> 正文末尾显示 Token 数</label>`);
+        <label class="tideChoice"><input type="checkbox" id="showMessageTokens"> 模型回复末尾显示 Token 数</label>`);
     for (const [id, key] of [['#showMessageChars', 'chars'], ['#showMessageTokens', 'tokens']]) {
         const checkbox = $(id);
         checkbox.checked = counts[key];

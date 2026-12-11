@@ -69,7 +69,8 @@ function watch(chat, options, getContext) {
             pending.delete(row);
             const body = row.querySelector(selector);
             if (!body || !visible.has(row)) continue;
-            const text = body.querySelector('textarea') ? '' : body.innerText.trim();
+            const showTokens = options.tokens && row.matches('[is_user="false"][is_system="false"]');
+            const text = (options.chars || showTokens) && !body.querySelector('textarea') ? body.innerText.trim() : '';
             if (!text) {
                 putFooter(body, '');
                 continue;
@@ -83,10 +84,10 @@ function watch(chat, options, getContext) {
             }
             const parts = [];
             if (options.chars) parts.push(`${result.chars} 字`);
-            if (options.tokens && result.tokens !== undefined) parts.push(`${result.tokens ?? '—'} Token`);
+            if (showTokens && result.tokens !== undefined) parts.push(`${result.tokens ?? '—'} Token`);
             putFooter(body, parts.join(' · '));
 
-            if (options.tokens && !counting && result.tokens === undefined && document.body.dataset.generating !== 'true') {
+            if (showTokens && !counting && result.tokens === undefined && document.body.dataset.generating !== 'true') {
                 counting = true;
                 const context = getContext();
                 Promise.resolve().then(() => context.getTokenCountAsync(text, 0)).then(count => {

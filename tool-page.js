@@ -1,6 +1,12 @@
 // Keep the live controls in their original DOM: delegated events, plugins, file
 // pickers and dialogs continue to use the same document and the same state.
 let session=null;
+
+function closeNativeDrawer(panel) {
+    const icon = panel.parentElement.querySelector(':scope > .drawer-toggle .drawer-icon');
+    panel.classList.replace('openDrawer', 'closedDrawer');
+    icon?.classList.replace('openIcon', 'closedIcon');
+}
 export function closeTool(){session?.close()}
 export async function openTool({id,label,scope,book,characterAvatar,extensionSettings,back}){
     if(session)return;
@@ -37,11 +43,24 @@ export async function openTool({id,label,scope,book,characterAvatar,extensionSet
         if(formats.getClientRects().length)panel.querySelector('#export_button')?.click();
     }
     let live=true,opened=false;
-    function close(){if(!live)return;live=false;session=null;observer.disconnect();releaseFormats();intro.remove();panel.removeEventListener('change',refreshSummary);window.removeEventListener('keydown',esc,true);if(!wasOpen && panel.classList.contains('openDrawer'))toggle.click();panel.scrollTop=scroll;delete panel.dataset.tidePage;delete drawer.dataset.tideTarget;delete root.dataset.tideTool;head.remove();back?.();if(prev?.isConnected)prev.focus?.({preventScroll:true})}
+    function close(){if(!live)return;live=false;session=null;observer.disconnect();releaseFormats();intro.remove();panel.removeEventListener('change',refreshSummary);window.removeEventListener('keydown',esc,true);if(!wasOpen && panel.classList.contains('openDrawer'))closeNativeDrawer(panel);panel.scrollTop=scroll;delete panel.dataset.tidePage;delete drawer.dataset.tideTarget;delete root.dataset.tideTool;head.remove();back?.();if(prev?.isConnected)prev.focus?.({preventScroll:true})}
     function esc(e){if(e.key!=='Escape'||document.querySelector('dialog[open], .select2-container--open, #shadow_popup:not([style*="display: none"])')?.getClientRects().length)return;e.stopImmediatePropagation();e.preventDefault();close()}
     const observer=new MutationObserver(()=>{if(panel.classList.contains('openDrawer'))opened=true;else if(opened)close()});observer.observe(panel,{attributes:true,attributeFilter:['class']});
     session={close};ret.onclick=close;window.addEventListener('keydown',esc,true);root.dataset.tideTool='';drawer.dataset.tideTarget='';panel.dataset.tidePage='';document.body.append(head);
-    try{if(!wasOpen){const {doNavbarIconClick}=await import('/script.js');if(!live)return;await doNavbarIconClick.call(toggle);if(!live){if(panel.classList.contains('openDrawer'))toggle.click();return}}opened=true;
+    try {
+        const {doNavbarIconClick} = await import('/script.js');
+        if (!live) return;
+        if (!panel.classList.contains('openDrawer')) {
+            // The host normally waits for other drawers to animate out before
+            // toggling the target. Settle those drawers first to avoid a stale toggle.
+            for (const other of document.querySelectorAll('#top-settings-holder .drawer > .drawer-content.openDrawer:not(.pinnedOpen)')) {
+                if (other !== panel) closeNativeDrawer(other);
+            }
+            await doNavbarIconClick.call(toggle);
+        }
+        if (!live) return;
+        if (!panel.classList.contains('openDrawer')) throw Error('面板未能打开，请重试。');
+        opened = true;
         if (extensionSettings) {
             const {heading, content} = extensionSettings;
             if (!panel.contains(heading) || !panel.contains(content)) throw Error('这个扩展的设置面板已不可用。');

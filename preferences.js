@@ -38,6 +38,15 @@ function readerPanel() {
     $('#readerFace').value=p.face; $('#readerSize').value=p.size; $('#readerLine').value=p.line;
     const surface=host.surface,v=surface.read();
     mountDialogueColors(surface,v);
+    const counts = host.messageCounts.read();
+    $('#readerSample').insertAdjacentHTML('beforebegin', `
+        <label class="tideChoice"><input type="checkbox" id="showMessageChars"> 正文末尾显示字数</label>
+        <label class="tideChoice"><input type="checkbox" id="showMessageTokens"> 正文末尾显示 Token 数</label>`);
+    for (const [id, key] of [['#showMessageChars', 'chars'], ['#showMessageTokens', 'tokens']]) {
+        const checkbox = $(id);
+        checkbox.checked = counts[key];
+        checkbox.onchange = () => host.messageCounts.save({[key]:checkbox.checked});
+    }
     $('#readerSample').insertAdjacentHTML('beforebegin',`
         <div class="tideControls">
             <button type="button" id="surfaceLoad">浏览背景图库</button>
@@ -146,6 +155,7 @@ function readerPanel() {
     }
     for(const [id,key] of [['#readerFace','face'],['#readerSize','size'],['#readerLine','line']]) $(id).oninput=e=>{ style.save({[key]:e.target.value}); preview(); };
     $('#resetReader').onclick=()=>{
+        host.messageCounts.save({chars:false,tokens:false});
         style.save({face:'default',size:14,line:1.7});
         surface.reset();
         readerPanel();

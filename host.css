@@ -89,7 +89,7 @@ html[data-tide-tool] #tide-mobile-shell{z-index:2985;pointer-events:none;visibil
 html[data-tide-night] #tide-tool-curtain { background:linear-gradient(160deg,#302c39,#292632 60%,#332f41); }
 html[data-tide-tool] #tide-tool-curtain[data-ready] { z-index:2991; pointer-events:none; }
 html[data-tide-tool] #top-settings-holder{position:fixed!important;inset:0!important;width:100%!important;height:0!important;min-height:0!important;z-index:3005!important;pointer-events:none;transform:none;backdrop-filter:none}
-html[data-tide-tool] #top-settings-holder>.drawer:not([data-tide-target]),html[data-tide-tool] #top-settings-holder>.drawer>.drawer-toggle{visibility:hidden!important;pointer-events:none!important}
+html[data-tide-tool] #top-settings-holder>.drawer:not([data-tide-target]),html[data-tide-tool] #top-settings-holder>.drawer>.drawer-toggle,html[data-tide-tool] #top-settings-holder>.drawer>.drawer-content:not([data-tide-page]){visibility:hidden!important;pointer-events:none!important}
 html[data-tide-tool] #top-settings-holder [data-tide-page]{--SmartThemeBodyColor:var(--tt-ink);--SmartThemeBlurTintColor:var(--tt-card);--SmartThemeBorderColor:var(--tt-line);--SmartThemeShadowColor:transparent;pointer-events:auto;position:fixed!important;inset:var(--tt-head) 0 0!important;transform:none!important;width:min(100%,680px)!important;min-width:0!important;max-width:100%!important;height:calc(100dvh - var(--tt-head))!important;max-height:none!important;margin:0 auto!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;padding:14px max(14px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--tt-ink)!important;background:var(--tt-bg)!important;backdrop-filter:none!important;transition:none!important}
 [data-tide-page] :is(.drag-grabber,#rm_button_panel_pin_div,#lm_button_panel_pin_div,#WI_panel_pin_div){display:none!important}
 html[data-tide-tool] [data-tide-page] :is(h3,h4){font-family:'Songti SC',SimSun,serif;letter-spacing:.04em}html[data-tide-tool] [data-tide-page] :is(select,textarea,input.text_pole,.menu_button,.inline-drawer-toggle){color:var(--tt-ink);background-color:var(--tt-field);border-color:var(--tt-line);border-radius:9px;text-shadow:none;max-width:100%}html[data-tide-tool] [data-tide-page] :is(select,textarea,input[type=text],input[type=password]){font-size:max(16px,1em)}
@@ -282,7 +282,7 @@ html[data-tide-mobile][data-tide-layer-colors] #chat .mes_text q {color:var(--Sm
 html[data-tide-mobile][data-tide-layer-colors] #chat .mes_text em {color:var(--SmartThemeEmColor,inherit)}
 /* A plugin panel inserted after the message (including a Shadow DOM host)
    gets its own row. Leave its contents and the Tavern's edit state alone. */
-html[data-tide-reading] #chat .mes > .mes_block:has(> .mes_text ~ :not(.mes_media_wrapper,.mes_file_wrapper,.mes_bias,script,style)) {
+html[data-tide-reading] #chat .mes > .mes_block:has(> .mes_text ~ :not(.mes_media_wrapper,.mes_file_wrapper,.mes_bias,.tide-message-counts,script,style)) {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch;
@@ -292,7 +292,17 @@ html[data-tide-reading] #chat .mes > .mes_block:has(> .mes_text ~ :not(.mes_medi
         flex:0 1 100%; min-width:0; height:auto !important; justify-content:flex-end; gap:4px;
     }
     & > .ch_name .extraMesButtons { max-width:100%; min-width:0; flex-wrap:wrap; }
-    & > .mes_text ~ :not(.mes_media_wrapper,.mes_file_wrapper,.mes_bias,script,style) { flex:none; max-width:100%; }
+    & > .mes_text ~ :not(.mes_media_wrapper,.mes_file_wrapper,.mes_bias,.tide-message-counts,script,style) { flex:none; max-width:100%; }
+}
+
+html:is([data-tide-reading],[data-tide-host-chat]) #chat .tide-message-counts {
+    display:block;
+    margin-block:6px 4px;
+    text-align:left;
+    font:11px/1.5 system-ui,sans-serif;
+    color:var(--SmartThemeEmColor, currentColor);
+    text-shadow:none;
+    font-variant-numeric:tabular-nums;
 }
 
 /* Pair the chosen name ink with a contrasting backing on supporting engines. */

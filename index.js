@@ -4,6 +4,7 @@ import {createSurface} from './reader-surface.js';
 import {mountFloors} from './floor-tools.js';
 import {mountImmersiveReading} from './immersive-reading.js';
 import {findPluginShortcuts} from './plugin-shortcuts.js';
+import {createMessageCounts} from './message-counts.js';
 /*! 星垂 · 潮汐来信 | Alina12901/tide-mobile-lite | 版本记录见 provenance.json */
 const ctx = () => SillyTavern.getContext();
 const mobile = matchMedia('(max-width:800px), (pointer:coarse) and (max-width:1280px), (pointer:coarse) and (max-height:800px) and (orientation:landscape)');
@@ -173,6 +174,7 @@ function compactReasoning(chat) {
         });
     };
 }
+const messageCounts = createMessageCounts(ctx, () => root.matches('[data-tide-reading],[data-tide-host-chat]'));
 let stopCompactReasoning;
 let deskBookmark;
 function closeChatMenus() {
@@ -207,6 +209,7 @@ function reading(active, visitingDesk = false) {
     floorTools?.sync();
     immersiveReading?.sync();
     surface.apply();
+    messageCounts.sync();
     appearance();
     if(enabled)tideStyle.refresh();
     if (visitingDesk) return;
@@ -342,7 +345,7 @@ function mountLaunchControls() {
             <div class="inline-drawer-content">
                 <button type="button" class="menu_button">打开潮汐来信</button>
                 <label class="checkbox_label"><input type="checkbox">在原版酒馆显示悬浮按钮</label>
-                <p></p><small>当前版本 2.6.7</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
+                <p></p><small>当前版本 2.6.8</small><button type="button" class="menu_button" data-check>检查更新</button><button type="button" style="display:none" class="menu_button" data-install></button><small role="status" data-version></small>
                 <small data-tide-source>星垂 · <a href="https://github.com/Alina12901/tide-mobile-lite" target="_blank" rel="noopener noreferrer">官方仓库</a></small>
             </div>
         </div>`;
@@ -394,7 +397,7 @@ function mountLaunchControls() {
 }
 const drawerIds={'世界书':'WI-SP-button','API 连接':'sys-settings-button','预设与提示词':'ai-config-button','高级格式':'advanced-formatting-button','用户人设':'persona-management-button','群聊':'rightNavHolder','原版角色管理':'rightNavHolder','扩展与正则':'extensions-settings-button','酒馆背景':'backgrounds-button','用户设置':'user-settings-button'};
 let opening=false;
-window.starTideMobile={tideStyle,surface,getConnections,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,immersiveReading:()=>immersiveReading,
+window.starTideMobile={tideStyle,surface,messageCounts,getConnections,reasoningStatus: () => reasoningStatus(ctx()),ctx,appearance,toggleNight,reading,reopenHint,immersiveReading:()=>immersiveReading,
     pluginShortcuts:()=>[...findPluginShortcuts().values()].map(({key,label})=>({key,label})),
     openPluginShortcut,
     atlasStore:()=>import('./atlas-store.js'),
